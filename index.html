@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.json" />
-  <title>BookSwipe v1.0.1</title>
+  <title>BookSwipe v1.0.2</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #0f0d15; color: #f4f2f8; display: flex; justify-content: center; min-height: 100vh; }
@@ -30,6 +30,7 @@
 
     #exploreView { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .swipe-hints { display: flex; justify-content: space-between; font-size: 11.5px; color: #b4adc6; margin-bottom: 6px; padding: 0 2px; }
+
     .full-card {
       flex: 1;
       min-height: 54vh;
@@ -42,7 +43,7 @@
       user-select: none;
       touch-action: none;
       cursor: grab;
-      transition: transform 0.16s ease, opacity 0.16s ease;
+      will-change: transform, opacity;
     }
     .full-card:active { cursor: grabbing; }
     .full-card img {
@@ -51,26 +52,42 @@
       object-fit: cover;
       display: block;
       pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.14s ease;
     }
+    .full-card img.loading-cover {
+      opacity: 0.25;
+    }
+
     .swipe-tag {
       position: absolute;
-      top: 16px;
+      top: 22px;
       left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      background: rgba(15, 13, 21, 0.9);
-      border: 1px solid rgba(156, 107, 255, 0.7);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 999px;
+      transform: translateX(-50%) scale(0.94);
+      z-index: 15;
+      background: rgba(15, 13, 21, 0.95);
+      border: 2px solid #9c6bff;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      padding: 11px 20px;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.12s ease;
+      transition: opacity 0.1s ease, transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
       white-space: nowrap;
+      text-align: center;
     }
-    .swipe-tag.show { opacity: 1; }
+    .swipe-tag.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .swipe-tag.like { border-color: #38d996; background: rgba(16, 44, 34, 0.96); color: #b8ffe1; }
+    .swipe-tag.dislike { border-color: #ff6b8b; background: rgba(48, 16, 26, 0.96); color: #ffd1dc; }
+    .swipe-tag.want { border-color: #a78bfa; background: rgba(34, 21, 66, 0.96); color: #ede5ff; }
+    .swipe-tag.skip { border-color: #94a3b8; background: rgba(24, 28, 38, 0.96); color: #e2e8f0; }
 
     .card-caption {
       position: absolute;
@@ -157,7 +174,7 @@
   <div class="app">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
       <strong style="font-size:14px; color:#cbb6ff;">BookSwipe</strong>
-      <span class="version-tag">v1.0.1</span>
+      <span class="version-tag">v1.0.2</span>
     </div>
 
     <!-- 1. Οθόνη Ονόματος (Πρώτη φορά) -->
@@ -215,7 +232,7 @@
       </div>
 
       <p class="muted" style="font-size: 12px; margin: 8px 0 0; text-align: center;">
-        Σύρε σε 4 κατευθύνσεις ή πάτα κουμπί • Διπλό κλικ για ❤️ To-Read
+        Σύρε σε 4 κατευθύνσεις (και διαγώνια) ή πάτα κουμπί • Διπλό κλικ για ❤️ To-Read
       </p>
 
       <div class="grid-4">
@@ -302,6 +319,9 @@
       state = { ...defaultState };
     }
 
+    let bookToken = 0;
+    let pendingAdvanceTimer = null;
+
     function saveState() {
       try {
         safeSetStorage('bookswipe_v6', JSON.stringify(state));
@@ -342,312 +362,3 @@
         showView('welcomeView');
       }
     }
-
-    function saveUserName() {
-      const input = document.getElementById('nameInput');
-      const val = input ? input.value.trim() : '';
-      if (!val) {
-        alert('Γράψε πρώτα το όνομά σου!');
-        return;
-      }
-      state.userName = val;
-      saveState();
-      showView('homeView');
-    }
-
-    function updateNameFromSettings() {
-      const input = document.getElementById('editNameInput');
-      const val = input ? input.value.trim() : '';
-      if (!val) return;
-      state.userName = val;
-      saveState();
-      alert('Το όνομα ενημερώθηκε!');
-    }
-
-    function openHome() {
-      updateStatsUI();
-      showView('homeView');
-    }
-
-    function renderCurrentBook() {
-      if (!state.currentBook) return;
-      const titleEl = document.getElementById('bookTitle');
-      const authorEl = document.getElementById('bookAuthor');
-      const genreEl = document.getElementById('bookGenre');
-      const coverEl = document.getElementById('bookCover');
-      if (titleEl) titleEl.textContent = state.currentBook.title;
-      if (authorEl) authorEl.textContent = state.currentBook.author;
-      if (genreEl) genreEl.textContent = state.currentBook.genre;
-      if (coverEl) coverEl.src = state.currentBook.cover;
-    }
-
-    function pickNextBook() {
-      const pool = BOOKS_CATALOG.filter(b =>
-        state.selectedGenres.length === 0 || state.selectedGenres.includes(b.genre)
-      );
-      const candidates = pool.length ? pool : BOOKS_CATALOG;
-      const weighted = [];
-      candidates.forEach(book => {
-        const w = Math.max(10, state.weights[book.genre] || 50);
-        const copies = Math.max(1, Math.round(w / 25));
-        for (let i = 0; i < copies; i++) weighted.push(book);
-      });
-      let next = weighted[Math.floor(Math.random() * weighted.length)];
-      if (state.currentBook && candidates.length > 1 && next.id === state.currentBook.id) {
-        next = candidates.find(b => b.id !== state.currentBook.id) || next;
-      }
-      state.currentBook = next;
-      renderCurrentBook();
-      saveState();
-    }
-
-    function openExplore() {
-      showView('exploreView');
-      if (!state.currentBook) pickNextBook();
-      else renderCurrentBook();
-    }
-
-    function addToReadList(book) {
-      if (!state.toRead.some(item => item.title === book.title)) {
-        state.toRead.unshift({ title: book.title, author: book.author, genre: book.genre });
-      }
-    }
-
-    function rateBook(action) {
-      if (!state.currentBook) return;
-      const genre = state.currentBook.genre;
-      const delta = { read_like: 15, want_read: 10, skip: -8, read_dislike: -15 }[action] || 0;
-      state.weights[genre] = Math.max(5, Math.min(100, (state.weights[genre] || 50) + delta));
-      if (action === 'want_read') addToReadList(state.currentBook);
-      state.ratedCount += 1;
-      saveState();
-      pickNextBook();
-    }
-
-    function likeCurrentBook() {
-      if (!state.currentBook) return;
-      const burst = document.getElementById('heartBurst');
-      if (burst) {
-        burst.classList.add('show');
-        setTimeout(() => burst.classList.remove('show'), 650);
-      }
-
-      const genre = state.currentBook.genre;
-      state.weights[genre] = Math.min(100, (state.weights[genre] || 50) + 12);
-      addToReadList(state.currentBook);
-      state.ratedCount += 1;
-      saveState();
-    }
-
-    function setupSwipeGestures() {
-      try {
-        const fullCard = document.getElementById('fullCard');
-        const swipeTag = document.getElementById('swipeTag');
-        if (!fullCard) return;
-
-        let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false, lastTapTime = 0;
-
-        function detectSwipeAction(x, y) {
-          const threshold = 65;
-          if (Math.abs(x) < threshold && Math.abs(y) < threshold) return null;
-          if (Math.abs(y) > Math.abs(x)) {
-            return y < 0 ? 'read_like' : 'read_dislike';
-          }
-          return x > 0 ? 'want_read' : 'skip';
-        }
-
-        function labelForAction(action) {
-          return {
-            read_like: '↑ Διαβασμένο + Μου άρεσε',
-            read_dislike: '↓ Διαβασμένο + Δεν άρεσε',
-            want_read: '→ Με ενδιαφέρει',
-            skip: '← Δεν με ενδιαφέρει'
-          }[action] || '';
-        }
-
-        function onPointerDown(clientX, clientY) {
-          startX = clientX;
-          startY = clientY;
-          dx = 0;
-          dy = 0;
-          dragging = true;
-          fullCard.style.transition = 'none';
-        }
-
-        function onPointerMove(clientX, clientY) {
-          if (!dragging) return;
-          dx = clientX - startX;
-          dy = clientY - startY;
-          const rot = dx * 0.04;
-          fullCard.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
-
-          const previewAction = detectSwipeAction(dx, dy);
-          if (swipeTag) {
-            if (previewAction) {
-              swipeTag.textContent = labelForAction(previewAction);
-              swipeTag.classList.add('show');
-            } else {
-              swipeTag.classList.remove('show');
-            }
-          }
-        }
-
-        function onPointerUp(wasTap) {
-          if (!dragging) return;
-          dragging = false;
-          if (swipeTag) swipeTag.classList.remove('show');
-          fullCard.style.transition = 'transform 0.18s ease, opacity 0.18s ease';
-
-          const action = detectSwipeAction(dx, dy);
-          if (action) {
-            fullCard.style.transform = `translate(${dx * 1.4}px, ${dy * 1.4}px)`;
-            setTimeout(() => {
-              fullCard.style.transform = '';
-              rateBook(action);
-            }, 120);
-            return;
-          }
-
-          fullCard.style.transform = '';
-          if (wasTap && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
-            const now = Date.now();
-            if (now - lastTapTime < 300) {
-              likeCurrentBook();
-            }
-            lastTapTime = now;
-          }
-        }
-
-        fullCard.addEventListener('touchstart', (e) => {
-          if (e.touches && e.touches.length) onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-
-        fullCard.addEventListener('touchmove', (e) => {
-          if (e.touches && e.touches.length) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-
-        fullCard.addEventListener('touchend', () => onPointerUp(true));
-        fullCard.addEventListener('touchcancel', () => onPointerUp(false));
-
-        fullCard.addEventListener('mousedown', (e) => {
-          if (e.button === 0) onPointerDown(e.clientX, e.clientY);
-        });
-        window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
-        window.addEventListener('mouseup', () => onPointerUp(false));
-        fullCard.addEventListener('dblclick', () => likeCurrentBook());
-      } catch (err) {
-        showDebugError(err && err.message ? err.message : err);
-      }
-    }
-
-    function openSettings() {
-      showView('settingsView');
-      const editInput = document.getElementById('editNameInput');
-      if (editInput) editInput.value = state.userName;
-      renderSettings();
-    }
-
-    function toggleGenre(genre) {
-      if (state.selectedGenres.includes(genre)) {
-        state.selectedGenres = state.selectedGenres.filter(g => g !== genre);
-      } else {
-        state.selectedGenres.push(genre);
-      }
-      saveState();
-      renderSettings();
-    }
-
-    function renderSettings() {
-      const chipsEl = document.getElementById('genreChips');
-      if (chipsEl) {
-        chipsEl.innerHTML = '';
-        GENRES.forEach(g => {
-          const btn = document.createElement('button');
-          btn.className = `chip ${state.selectedGenres.includes(g) ? 'active' : ''}`;
-          btn.textContent = g;
-          btn.onclick = () => toggleGenre(g);
-          chipsEl.appendChild(btn);
-        });
-      }
-
-      const weightsEl = document.getElementById('weightsContainer');
-      if (weightsEl) {
-        weightsEl.innerHTML = '';
-        GENRES.forEach(g => {
-          const val = state.weights[g] ?? 50;
-          const row = document.createElement('div');
-          row.className = 'bar-row';
-          row.innerHTML = `
-            <div style="display:flex; justify-content:space-between; font-size:13px;">
-              <span>${g}</span><span>${val}%</span>
-            </div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${val}%"></div></div>
-          `;
-          weightsEl.appendChild(row);
-        });
-      }
-
-      const countEl = document.getElementById('toReadCountSettings');
-      if (countEl) countEl.textContent = state.toRead.length;
-
-      const toReadEl = document.getElementById('toReadListContainer');
-      if (toReadEl) {
-        if (state.toRead.length === 0) {
-          toReadEl.innerHTML = '<p class="muted">Δεν έχεις προσθέσει ακόμα βιβλία στη λίστα To-Read.</p>';
-        } else {
-          toReadEl.innerHTML = '';
-          state.toRead.forEach((b, idx) => {
-            const item = document.createElement('div');
-            item.className = 'list-item';
-            item.innerHTML = `
-              <div>
-                <strong>${b.title}</strong>
-                <div class="muted" style="font-size:12px;">${b.author} • ${b.genre}</div>
-              </div>
-              <button class="link-btn">✕</button>
-            `;
-            item.querySelector('button').onclick = () => {
-              state.toRead.splice(idx, 1);
-              saveState();
-              renderSettings();
-            };
-            toReadEl.appendChild(item);
-          });
-        }
-      }
-    }
-
-    function resetProgress() {
-      state.ratedCount = 0;
-      state.toRead = [];
-      state.weights = Object.fromEntries(GENRES.map(g => [g, 50]));
-      saveState();
-      renderSettings();
-    }
-
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      try {
-        e.preventDefault();
-        deferredPrompt = e;
-        const btn = document.getElementById('pwaInstallBtn');
-        if (btn) {
-          btn.classList.remove('hidden');
-          btn.onclick = async () => {
-            if (!deferredPrompt) return;
-            deferredPrompt.prompt();
-            await deferredPrompt.userChoice;
-            deferredPrompt = null;
-            btn.classList.add('hidden');
-          };
-        }
-      } catch (_) {}
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      initApp();
-      setupSwipeGestures();
-    });
-  </script>
-</body>
-</html>
