@@ -1,0 +1,20 @@
+{
+  "name": "BookSwipe",
+  "short_name": "BookSwipe",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0d15",
+  "theme_color": "#121018",
+  "icons": [
+    {
+      "src": "https://covers.openlibrary.org/b/id/8375041-L.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "https://covers.openlibrary.org/b/id/8101356-L.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
