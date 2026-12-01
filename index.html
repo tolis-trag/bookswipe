@@ -133,4 +133,533 @@
 
     /* Settings & Lists */
     .bar-row { margin-bottom: 10px; }
-    .bar-bg { height: 8px; background: #2b253d; border-radius: 999px; overflow: hidden; margin-top: 4
+    .bar-bg { height: 8px; background: #2b253d; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: #7c4dff; width: 0%; transition: width .25s ease; }
+    .chip { display: inline-block; padding: 7px 13px; border-radius: 999px; background: #262036; color: #ddd6f3; font-size: 13px; margin: 4px 4px 0 0; cursor: pointer; border: 1px solid #362e4c; }
+    .chip.active { background: #7c4dff; color: #fff; border-color: #9c6bff; }
+    .list-item { background: #231e31; padding: 12px; border-radius: 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid #322b46; }
+
+    /* Install Banner */
+    .install-banner { margin-top: auto; background: #241f33; border: 1px solid #3c3356; border-radius: 16px; padding: 12px 14px; font-size: 13px; color: #d7cff0; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- 1. Οθόνη Ονόματος (Πρώτη φορά) -->
+    <div id="welcomeView" class="hidden" style="margin: auto 0; text-align: center;">
+      <div style="font-size: 56px; margin-bottom: 10px;">📚</div>
+      <h1>Καλώς ήρθες στο BookSwipe</h1>
+      <p class="muted">Πώς να σε φωνάζουμε; Το όνομά σου θα εμφανίζεται στην αρχική σου οθόνη.</p>
+      <input id="nameInput" class="input-box" type="text" placeholder="Γράψε το όνομά σου..." maxlength="30" />
+      <button class="btn btn-primary" onclick="saveUserName()">Συνέχεια</button>
+    </div>
+
+    <!-- 2. Αρχική Οθόνη -->
+    <div id="homeView" class="hidden" style="flex:1; display:flex; flex-direction:column;">
+      <div style="padding: 18px 0 24px;">
+        <p class="muted" style="margin-bottom: 4px;">BookSwipe</p>
+        <h1 id="greetingTitle" style="font-size: 28px;">Γεια σου! 👋</h1>
+        <p id="statsSummary" class="muted">Αξιολογημένα: 0 • Λίστα To-Read: 0</p>
+      </div>
+
+      <div style="margin: auto 0;">
+        <button class="btn btn-primary" style="padding: 18px; font-size: 18px;" onclick="openExplore()">🔍 Εξερεύνηση</button>
+        <button class="btn btn-secondary" style="padding: 18px; font-size: 18px;" onclick="openSettings()">⚙️ Ρυθμίσεις</button>
+      </div>
+
+      <div id="installBanner" class="install-banner">
+        📲 Για εγκατάσταση στο κινητό: πάτα <strong>Κοινή χρήση / Μενού → Προσθήκη στην αρχική οθόνη</strong>.
+        <button id="pwaInstallBtn" class="btn btn-primary hidden" style="margin-top:8px; padding:10px; font-size:14px;">⬇️ Κατέβασμα Εφαρμογής</button>
+      </div>
+    </div>
+
+    <!-- 3. Οθόνη Εξερεύνησης -->
+    <div id="exploreView" class="hidden">
+      <div class="top-bar">
+        <button class="link-btn" onclick="openHome()">← Αρχική</button>
+        <span id="toReadBadge" class="muted">To-Read: 0</span>
+      </div>
+
+      <div id="fullCard" class="full-card">
+        <img id="bookCover" src="" alt="Εξώφυλλο βιβλίου" />
+
+        <div id="holdStatus" class="hold-status">
+          <span id="holdStatusText" class="hold-pill">Περίληψη σε 3s...</span>
+        </div>
+
+        <div id="summaryOverlay" class="summary-word-overlay">
+          <h4>Περίληψη</h4>
+          <p id="summaryWords" class="summary-words"></p>
+        </div>
+
+        <div id="heartBurst" class="heart-burst">❤️</div>
+
+        <div class="card-caption">
+          <h3 id="bookTitle">Φόρτωση...</h3>
+          <p id="bookAuthor"></p>
+          <span id="bookGenre" class="badge-pill"></span>
+        </div>
+      </div>
+
+      <p class="muted" style="font-size: 12px; margin: 8px 0 0; text-align: center;">
+        Κράτα πατημένο 3" για περίληψη λέξη-λέξη • Διπλό κλικ για ❤️ To-Read
+      </p>
+
+      <div class="grid-4">
+        <button class="choice-btn" onclick="rateBook('read_like')">↗ Διαβασμένο + Μου άρεσε</button>
+        <button class="choice-btn" onclick="rateBook('read_dislike')">↖ Διαβασμένο + Δεν άρεσε</button>
+        <button class="choice-btn" onclick="rateBook('want_read')">→ Με ενδιαφέρει</button>
+        <button class="choice-btn" onclick="rateBook('skip')">← Δεν με ενδιαφέρει</button>
+      </div>
+    </div>
+
+    <!-- 4. Οθόνη Ρυθμίσεων -->
+    <div id="settingsView" class="hidden">
+      <div class="top-bar">
+        <button class="link-btn" onclick="openHome()">← Αρχική</button>
+        <strong>Ρυθμίσεις</strong>
+      </div>
+
+      <h3>Το όνομά σου</h3>
+      <div style="display:flex; gap:8px; margin-bottom:18px;">
+        <input id="editNameInput" class="input-box" style="margin-top:0;" type="text" />
+        <button class="btn btn-primary" style="width:auto; margin-top:0;" onclick="updateNameFromSettings()">OK</button>
+      </div>
+
+      <h3>Αγαπημένα είδη</h3>
+      <div id="genreChips" style="margin-bottom: 18px;"></div>
+
+      <h3>Αλγόριθμος προτιμήσεων</h3>
+      <div id="weightsContainer" style="margin-bottom: 18px;"></div>
+
+      <h3>Λίστα To-Read (<span id="toReadCountSettings">0</span>)</h3>
+      <div id="toReadListContainer" style="margin-bottom: 16px;"></div>
+
+      <button class="btn btn-secondary" onclick="resetProgress()">Μηδενισμός προόδου</button>
+    </div>
+
+  </div>
+
+  <script>
+    const GENRES = ['Μυστήριο', 'Θρίλερ', 'Φαντασία', 'Επιστημονική Φαντασία', 'Κοινωνικό', 'Ιστορικό'];
+
+    const BOOKS_CATALOG = [
+      {
+        id: 'b1',
+        title: 'Και Δεν Έμεινε Κανείς',
+        author: 'Agatha Christie',
+        genre: 'Μυστήριο',
+        cover: 'https://covers.openlibrary.org/b/id/8375041-L.jpg',
+        summary: 'Δέκα άγνωστοι προσκαλούνται σε ένα απομονωμένο νησί και σύντομα αρχίζουν να δολοφονούνται ένας-ένας σύμφωνα με ένα παλιό παιδικό τραγουδάκι.'
+      },
+      {
+        id: 'b2',
+        title: 'Dune',
+        author: 'Frank Herbert',
+        genre: 'Επιστημονική Φαντασία',
+        cover: 'https://covers.openlibrary.org/b/id/8101356-L.jpg',
+        summary: 'Στον ερημικό πλανήτη Αράκις, μοναδική πηγή του πολύτιμου μπαχαρικού, ο νεαρός Πολ Ατρείδης παλεύει να επιβιώσει ανάμεσα σε ίντριγκες και γιγάντια σκουλήκια της άμμου.'
+      },
+      {
+        id: 'b3',
+        title: 'Το Κορίτσι του Τρένου',
+        author: 'Paula Hawkins',
+        genre: 'Θρίλερ',
+        cover: 'https://covers.openlibrary.org/b/id/8231990-L.jpg',
+        summary: 'Κάθε πρωί από το παράθυρο του τρένου παρατηρεί ένα φαινομενικά τέλειο ζευγάρι, μέχρι που μια εξαφάνιση φέρνει στο φως σκοτεινά μυστικά.'
+      },
+      {
+        id: 'b4',
+        title: 'Το Όνομα του Ανέμου',
+        author: 'Patrick Rothfuss',
+        genre: 'Φαντασία',
+        cover: 'https://covers.openlibrary.org/b/id/8264497-L.jpg',
+        summary: 'Ο Κβόουθ αφηγείται την αληθινή ιστορία της ζωής του, από τα πρώτα του βήματα στη μουσική και τη μαγεία μέχρι τα μυστικά που τον σημάδεψαν.'
+      },
+      {
+        id: 'b5',
+        title: 'Έγκλημα και Τιμωρία',
+        author: 'Fyodor Dostoevsky',
+        genre: 'Κοινωνικό',
+        cover: 'https://covers.openlibrary.org/b/id/8226191-L.jpg',
+        summary: 'Στην Αγία Πετρούπολη, ο νεαρός Ρασκόλνικοφ διαπράττει ένα έγκλημα πιστεύοντας ότι είναι υπεράνω του νόμου, αλλά οι τύψεις τον οδηγούν στα όριά του.'
+      },
+      {
+        id: 'b6',
+        title: 'Ο Κώδικας Da Vinci',
+        author: 'Dan Brown',
+        genre: 'Μυστήριο',
+        cover: 'https://covers.openlibrary.org/b/id/10521270-L.jpg',
+        summary: 'Μια μυστηριώδης δολοφονία στο Λούβρο ανοίγει έναν αγώνα δρόμου γεμάτο κρυμμένα σύμβολα, έργα τέχνης και μυστικές αδελφότητες.'
+      }
+    ];
+
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {}
+    }
+
+    const defaultState = {
+      userName: '',
+      ratedCount: 0,
+      selectedGenres: [],
+      weights: Object.fromEntries(GENRES.map(g => [g, 50])),
+      toRead: [],
+      currentBook: null
+    };
+
+    let state = { ...defaultState };
+    try {
+      const raw = safeGetStorage('bookswipe_v5');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            ...defaultState,
+            ...parsed,
+            weights: { ...defaultState.weights, ...(parsed.weights || {}) },
+            toRead: Array.isArray(parsed.toRead) ? parsed.toRead : [],
+            selectedGenres: Array.isArray(parsed.selectedGenres) ? parsed.selectedGenres : []
+          };
+        }
+      }
+    } catch (_) {
+      state = { ...defaultState };
+    }
+
+    function saveState() {
+      safeSetStorage('bookswipe_v5', JSON.stringify(state));
+      updateStatsUI();
+    }
+
+    function updateStatsUI() {
+      const greetingEl = document.getElementById('greetingTitle');
+      if (greetingEl) greetingEl.textContent = `Γεια σου, ${state.userName || 'Αναγνώστη'} 👋`;
+      const statsEl = document.getElementById('statsSummary');
+      if (statsEl) statsEl.textContent = `Αξιολογημένα: ${state.ratedCount} • Λίστα To-Read: ${state.toRead.length}`;
+      const badgeEl = document.getElementById('toReadBadge');
+      if (badgeEl) badgeEl.textContent = `To-Read: ${state.toRead.length}`;
+    }
+
+    function showView(id) {
+      ['welcomeView', 'homeView', 'exploreView', 'settingsView'].forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.classList.toggle('hidden', v !== id);
+      });
+    }
+
+    function initApp() {
+      updateStatsUI();
+      if (!state.userName) {
+        showView('welcomeView');
+      } else {
+        showView('homeView');
+      }
+    }
+
+    function saveUserName() {
+      const val = document.getElementById('nameInput').value.trim();
+      if (!val) {
+        alert('Γράψε πρώτα το όνομά σου!');
+        return;
+      }
+      state.userName = val;
+      saveState();
+      showView('homeView');
+    }
+
+    function updateNameFromSettings() {
+      const val = document.getElementById('editNameInput').value.trim();
+      if (!val) return;
+      state.userName = val;
+      saveState();
+      alert('Το όνομα ενημερώθηκε!');
+    }
+
+    function openHome() {
+      updateStatsUI();
+      showView('homeView');
+    }
+
+    function renderCurrentBook() {
+      if (!state.currentBook) return;
+      document.getElementById('bookTitle').textContent = state.currentBook.title;
+      document.getElementById('bookAuthor').textContent = state.currentBook.author;
+      document.getElementById('bookGenre').textContent = state.currentBook.genre;
+      document.getElementById('bookCover').src = state.currentBook.cover;
+    }
+
+    function pickNextBook() {
+      const pool = BOOKS_CATALOG.filter(b =>
+        state.selectedGenres.length === 0 || state.selectedGenres.includes(b.genre)
+      );
+      const candidates = pool.length ? pool : BOOKS_CATALOG;
+      const weighted = [];
+      candidates.forEach(book => {
+        const w = Math.max(10, state.weights[book.genre] || 50);
+        const copies = Math.max(1, Math.round(w / 25));
+        for (let i = 0; i < copies; i++) weighted.push(book);
+      });
+      let next = weighted[Math.floor(Math.random() * weighted.length)];
+      if (state.currentBook && candidates.length > 1 && next.id === state.currentBook.id) {
+        next = candidates.find(b => b.id !== state.currentBook.id) || next;
+      }
+      state.currentBook = next;
+      renderCurrentBook();
+      saveState();
+    }
+
+    function openExplore() {
+      showView('exploreView');
+      if (!state.currentBook) pickNextBook();
+      else renderCurrentBook();
+    }
+
+    function addToReadList(book) {
+      if (!state.toRead.some(item => item.title === book.title)) {
+        state.toRead.unshift({ title: book.title, author: book.author, genre: book.genre });
+      }
+    }
+
+    function rateBook(action) {
+      if (!state.currentBook) return;
+      const genre = state.currentBook.genre;
+      const delta = { read_like: 15, want_read: 10, skip: -8, read_dislike: -15 }[action] || 0;
+      state.weights[genre] = Math.max(5, Math.min(100, (state.weights[genre] || 50) + delta));
+      if (action === 'want_read') addToReadList(state.currentBook);
+      state.ratedCount += 1;
+      saveState();
+      pickNextBook();
+    }
+
+    function likeCurrentBook() {
+      if (!state.currentBook) return;
+      const burst = document.getElementById('heartBurst');
+      burst.classList.add('show');
+      setTimeout(() => burst.classList.remove('show'), 650);
+
+      const genre = state.currentBook.genre;
+      state.weights[genre] = Math.min(100, (state.weights[genre] || 50) + 12);
+      addToReadList(state.currentBook);
+      state.ratedCount += 1;
+      saveState();
+    }
+
+    // Hold 3s -> Word-by-word summary while holding; Double click/tap -> Like & To-Read
+    const fullCard = document.getElementById('fullCard');
+    const holdStatus = document.getElementById('holdStatus');
+    const holdStatusText = document.getElementById('holdStatusText');
+    const summaryOverlay = document.getElementById('summaryOverlay');
+    const summaryWordsEl = document.getElementById('summaryWords');
+
+    let wait3sTimer = null;
+    let countdownInterval = null;
+    let wordInterval = null;
+    let isHoldingCard = false;
+    let isRevealingWords = false;
+    let lastTapTime = 0;
+
+    function stopHoldSequence() {
+      clearTimeout(wait3sTimer);
+      clearInterval(countdownInterval);
+      clearInterval(wordInterval);
+      wait3sTimer = null;
+      countdownInterval = null;
+      wordInterval = null;
+      isHoldingCard = false;
+      isRevealingWords = false;
+      holdStatus.classList.remove('visible');
+      summaryOverlay.classList.remove('active');
+      summaryWordsEl.textContent = '';
+    }
+
+    function startWordByWordSummary() {
+      if (!isHoldingCard || !state.currentBook) return;
+      isRevealingWords = true;
+      holdStatusText.textContent = 'Περίληψη σε εξέλιξη (κράτα πατημένο)...';
+      summaryWordsEl.textContent = '';
+      summaryOverlay.classList.add('active');
+
+      const words = (state.currentBook.summary || '').split(/\s+/).filter(Boolean);
+      let index = 0;
+
+      wordInterval = setInterval(() => {
+        if (!isHoldingCard || !isRevealingWords) {
+          clearInterval(wordInterval);
+          return;
+        }
+        if (index < words.length) {
+          summaryWordsEl.textContent += (index === 0 ? '' : ' ') + words[index];
+          index++;
+        } else {
+          clearInterval(wordInterval);
+        }
+      }, 150);
+    }
+
+    function beginHold() {
+      if (!state.currentBook) return;
+      stopHoldSequence();
+      isHoldingCard = true;
+      let remaining = 3;
+      holdStatusText.textContent = `Περίληψη σε ${remaining}s...`;
+      holdStatus.classList.add('visible');
+
+      countdownInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0 && isHoldingCard && !isRevealingWords) {
+          holdStatusText.textContent = `Περίληψη σε ${remaining}s...`;
+        }
+      }, 1000);
+
+      wait3sTimer = setTimeout(() => {
+        clearInterval(countdownInterval);
+        startWordByWordSummary();
+      }, 3000);
+    }
+
+    function endHold(isTapCandidate) {
+      const wasRevealing = isRevealingWords;
+      stopHoldSequence();
+      if (isTapCandidate && !wasRevealing) {
+        const now = Date.now();
+        if (now - lastTapTime < 300) {
+          likeCurrentBook();
+        }
+        lastTapTime = now;
+      }
+    }
+
+    fullCard.addEventListener('touchstart', () => {
+      beginHold();
+    }, { passive: true });
+
+    fullCard.addEventListener('touchend', () => {
+      endHold(true);
+    });
+
+    fullCard.addEventListener('touchcancel', () => {
+      endHold(false);
+    });
+
+    fullCard.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      beginHold();
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isHoldingCard) endHold(false);
+    });
+
+    fullCard.addEventListener('dblclick', () => {
+      stopHoldSequence();
+      likeCurrentBook();
+    });
+
+    // Settings
+    function openSettings() {
+      showView('settingsView');
+      document.getElementById('editNameInput').value = state.userName;
+      renderSettings();
+    }
+
+    function toggleGenre(genre) {
+      if (state.selectedGenres.includes(genre)) {
+        state.selectedGenres = state.selectedGenres.filter(g => g !== genre);
+      } else {
+        state.selectedGenres.push(genre);
+      }
+      saveState();
+      renderSettings();
+    }
+
+    function renderSettings() {
+      const chipsEl = document.getElementById('genreChips');
+      chipsEl.innerHTML = '';
+      GENRES.forEach(g => {
+        const btn = document.createElement('button');
+        btn.className = `chip ${state.selectedGenres.includes(g) ? 'active' : ''}`;
+        btn.textContent = g;
+        btn.onclick = () => toggleGenre(g);
+        chipsEl.appendChild(btn);
+      });
+
+      const weightsEl = document.getElementById('weightsContainer');
+      weightsEl.innerHTML = '';
+      GENRES.forEach(g => {
+        const val = state.weights[g] ?? 50;
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <span>${g}</span><span>${val}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${val}%"></div></div>
+        `;
+        weightsEl.appendChild(row);
+      });
+
+      document.getElementById('toReadCountSettings').textContent = state.toRead.length;
+      const toReadEl = document.getElementById('toReadListContainer');
+      if (state.toRead.length === 0) {
+        toReadEl.innerHTML = '<p class="muted">Δεν έχεις προσθέσει ακόμα βιβλία στη λίστα To-Read.</p>';
+      } else {
+        toReadEl.innerHTML = '';
+        state.toRead.forEach((b, idx) => {
+          const item = document.createElement('div');
+          item.className = 'list-item';
+          item.innerHTML = `
+            <div>
+              <strong>${b.title}</strong>
+              <div class="muted" style="font-size:12px;">${b.author} • ${b.genre}</div>
+            </div>
+            <button class="link-btn">✕</button>
+          `;
+          item.querySelector('button').onclick = () => {
+            state.toRead.splice(idx, 1);
+            saveState();
+            renderSettings();
+          };
+          toReadEl.appendChild(item);
+        });
+      }
+    }
+
+    function resetProgress() {
+      state.ratedCount = 0;
+      state.toRead = [];
+      state.weights = Object.fromEntries(GENRES.map(g => [g, 50]));
+      saveState();
+      renderSettings();
+    }
+
+    // PWA Install Prompt
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('pwaInstallBtn');
+      btn.classList.remove('hidden');
+      btn.onclick = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        btn.classList.add('hidden');
+      };
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
