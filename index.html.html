@@ -10,7 +10,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #0f0d15; color: #f4f2f8; display: flex; justify-content: center; min-height: 100vh; }
-    .app { width: 100%; max-width: 460px; min-height: 100vh; background: #171421; padding: 20px; display: flex; flex-direction: column; position: relative; overflow-x: hidden; }
+    .app { width: 100%; max-width: 460px; min-height: 100vh; background: #171421; padding: 18px; display: flex; flex-direction: column; position: relative; overflow-x: hidden; }
     h1, h2, h3 { margin: 0 0 10px; }
     .muted { color: #b4adc6; font-size: 14px; line-height: 1.45; }
     .hidden { display: none !important; }
@@ -23,54 +23,94 @@
     .input-box { width: 100%; padding: 15px 16px; border-radius: 14px; border: 1px solid #3b3352; background: #221d30; color: #fff; font-size: 16px; margin-top: 14px; outline: none; }
     .input-box:focus { border-color: #8c62ff; }
 
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .link-btn { background: #252033; border: 1px solid #362f4b; color: #cbb6ff; font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 12px; border-radius: 12px; }
 
-    /* Explore Oval Full-Screen Card */
+    /* Full-Screen Book Card */
     #exploreView { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .cover-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 6px 0; }
-    .oval-frame {
-      width: min(82vw, 330px);
-      height: min(56vh, 450px);
-      border-radius: 50% / 44%;
+    .full-card {
+      flex: 1;
+      min-height: 58vh;
+      width: 100%;
+      border-radius: 22px;
       overflow: hidden;
       position: relative;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(140, 98, 255, 0.35);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
       background: #231e31;
       user-select: none;
-      touch-action: pan-y;
+      touch-action: none;
       cursor: pointer;
     }
-    .oval-frame img {
+    .full-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
       pointer-events: none;
-      transition: transform 0.25s ease;
     }
-    .oval-caption {
+    .card-caption {
       position: absolute;
       bottom: 0;
       left: 0;
       right: 0;
-      padding: 36px 24px 22px;
-      background: linear-gradient(to top, rgba(12, 10, 18, 0.96) 25%, rgba(12, 10, 18, 0.65) 70%, transparent);
-      text-align: center;
+      padding: 44px 18px 18px;
+      background: linear-gradient(to top, rgba(12, 10, 18, 0.95) 30%, rgba(12, 10, 18, 0.6) 75%, transparent);
       pointer-events: none;
+      z-index: 5;
     }
-    .oval-caption h3 { font-size: 18px; margin-bottom: 4px; color: #fff; }
-    .oval-caption p { margin: 0; font-size: 13px; color: #d3cbed; }
+    .card-caption h3 { font-size: 19px; margin-bottom: 3px; color: #fff; }
+    .card-caption p { margin: 0; font-size: 13px; color: #d3cbed; }
     .badge-pill {
       display: inline-block;
       margin-top: 6px;
       padding: 4px 10px;
       border-radius: 999px;
       background: rgba(124, 77, 255, 0.35);
-      border: 1px solid rgba(167, 139, 250, 0.4);
+      border: 1px solid rgba(167, 139, 250, 0.45);
       font-size: 11px;
       color: #e9e2ff;
     }
+
+    /* Hold Timer & Word-by-Word Summary Overlay */
+    .hold-status {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .hold-status.visible { opacity: 1; }
+    .hold-pill {
+      display: inline-block;
+      background: rgba(15, 13, 21, 0.85);
+      border: 1px solid rgba(156, 107, 255, 0.5);
+      color: #e6dcff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .summary-word-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 10, 18, 0.9);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+      padding: 24px 20px 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .summary-word-overlay.active { opacity: 1; }
+    .summary-word-overlay h4 { margin: 0 0 12px; color: #b799ff; font-size: 15px; letter-spacing: 0.3px; }
+    .summary-words { font-size: 17px; line-height: 1.65; color: #f7f5fc; margin: 0; }
 
     /* Heart Double-Click Animation */
     .heart-burst {
@@ -82,64 +122,9 @@
       opacity: 0;
       transition: transform 0.35s cubic-bezier(.17,.89,.32,1.49), opacity 0.35s ease;
       filter: drop-shadow(0 6px 20px rgba(255, 59, 107, 0.7));
-      z-index: 15;
+      z-index: 20;
     }
     .heart-burst.show { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
-
-    /* Hold Preview Overlay (Summary + Author Bio + Pull Down for More Books) */
-    .preview-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(12, 10, 18, 0.94);
-      backdrop-filter: blur(10px);
-      z-index: 50;
-      display: flex;
-      justify-content: center;
-      padding: 18px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    .preview-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .preview-sheet {
-      width: 100%;
-      max-width: 440px;
-      background: #1e192b;
-      border: 1px solid #393152;
-      border-radius: 24px;
-      padding: 22px;
-      overflow-y: auto;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .preview-hint {
-      text-align: center;
-      font-size: 12px;
-      color: #b799ff;
-      background: #29223b;
-      padding: 8px 12px;
-      border-radius: 12px;
-    }
-    .author-box {
-      background: #262036;
-      border-radius: 16px;
-      padding: 14px;
-      border: 1px solid #383050;
-    }
-    .pull-author-zone {
-      margin-top: 8px;
-      padding: 16px;
-      border-radius: 16px;
-      border: 1px dashed #7c4dff;
-      background: rgba(124, 77, 255, 0.12);
-      text-align: center;
-      cursor: pointer;
-    }
 
     /* 4-Way Controls */
     .grid-4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -165,528 +150,4 @@
     <div id="welcomeView" class="hidden" style="margin: auto 0; text-align: center;">
       <div style="font-size: 56px; margin-bottom: 10px;">📚</div>
       <h1>Καλώς ήρθες στο BookSwipe</h1>
-      <p class="muted">Πώς να σε φωνάζουμε; Το όνομά σου θα εμφανίζεται στην αρχική σου οθόνη.</p>
-      <input id="nameInput" class="input-box" type="text" placeholder="Γράψε το όνομά σου..." maxlength="30" />
-      <button class="btn btn-primary" onclick="saveUserName()">Συνέχεια</button>
-    </div>
-
-    <!-- 2. Αρχική Οθόνη -->
-    <div id="homeView" class="hidden" style="flex:1; display:flex; flex-direction:column;">
-      <div style="padding: 18px 0 24px;">
-        <p class="muted" style="margin-bottom: 4px;">BookSwipe</p>
-        <h1 id="greetingTitle" style="font-size: 28px;">Γεια σου! 👋</h1>
-        <p id="statsSummary" class="muted">Αξιολογημένα: 0 • Λίστα To-Read: 0</p>
-      </div>
-
-      <div style="margin: auto 0;">
-        <button class="btn btn-primary" style="padding: 18px; font-size: 18px;" onclick="openExplore()">🔍 Εξερεύνηση</button>
-        <button class="btn btn-secondary" style="padding: 18px; font-size: 18px;" onclick="openSettings()">⚙️ Ρυθμίσεις</button>
-      </div>
-
-      <div id="installBanner" class="install-banner">
-        📲 Για εγκατάσταση στο κινητό: πάτα <strong>Κοινή χρήση / Μενού → Προσθήκη στην αρχική οθόνη</strong>.
-        <button id="pwaInstallBtn" class="btn btn-primary hidden" style="margin-top:8px; padding:10px; font-size:14px;">⬇️ Κατέβασμα Εφαρμογής</button>
-      </div>
-    </div>
-
-    <!-- 3. Οθόνη Εξερεύνησης -->
-    <div id="exploreView" class="hidden">
-      <div class="top-bar">
-        <button class="link-btn" onclick="openHome()">← Αρχική</button>
-        <span id="toReadBadge" class="muted">To-Read: 0</span>
-      </div>
-
-      <div class="cover-stage">
-        <div id="ovalFrame" class="oval-frame">
-          <img id="bookCover" src="" alt="Εξώφυλλο βιβλίου" />
-          <div id="heartBurst" class="heart-burst">❤️</div>
-          <div class="oval-caption">
-            <h3 id="bookTitle">Φόρτωση...</h3>
-            <p id="bookAuthor"></p>
-            <span id="bookGenre" class="badge-pill"></span>
-          </div>
-        </div>
-        <p class="muted" style="font-size: 12px; margin-top: 10px; text-align: center;">
-          Κράτα πατημένο για περίληψη • Διπλό κλικ για ❤️ To-Read
-        </p>
-      </div>
-
-      <div class="grid-4">
-        <button class="choice-btn" onclick="rateBook('read_like')">↗ Διαβασμένο + Μου άρεσε</button>
-        <button class="choice-btn" onclick="rateBook('read_dislike')">↖ Διαβασμένο + Δεν άρεσε</button>
-        <button class="choice-btn" onclick="rateBook('want_read')">→ Με ενδιαφέρει</button>
-        <button class="choice-btn" onclick="rateBook('skip')">← Δεν με ενδιαφέρει</button>
-      </div>
-    </div>
-
-    <!-- 4. Σελίδα Άλλων Βιβλίων του Συγγραφέα -->
-    <div id="authorBooksView" class="hidden">
-      <div class="top-bar">
-        <button class="link-btn" onclick="backToExplore()">← Πίσω στο βιβλίο</button>
-        <span class="muted">Εργογραφία</span>
-      </div>
-      <h2 id="authorPageTitle">Βιβλία συγγραφέα</h2>
-      <p id="authorPageBio" class="muted" style="margin-bottom: 14px;"></p>
-      <div id="authorBooksList"></div>
-    </div>
-
-    <!-- 5. Οθόνη Ρυθμίσεων -->
-    <div id="settingsView" class="hidden">
-      <div class="top-bar">
-        <button class="link-btn" onclick="openHome()">← Αρχική</button>
-        <strong>Ρυθμίσεις</strong>
-      </div>
-
-      <h3>Το όνομά σου</h3>
-      <div style="display:flex; gap:8px; margin-bottom:18px;">
-        <input id="editNameInput" class="input-box" style="margin-top:0;" type="text" />
-        <button class="btn btn-primary" style="width:auto; margin-top:0;" onclick="updateNameFromSettings()">OK</button>
-      </div>
-
-      <h3>Αγαπημένα είδη</h3>
-      <div id="genreChips" style="margin-bottom: 18px;"></div>
-
-      <h3>Αλγόριθμος προτιμήσεων</h3>
-      <div id="weightsContainer" style="margin-bottom: 18px;"></div>
-
-      <h3>Λίστα To-Read (<span id="toReadCountSettings">0</span>)</h3>
-      <div id="toReadListContainer" style="margin-bottom: 16px;"></div>
-
-      <button class="btn btn-secondary" onclick="resetProgress()">Μηδενισμός προόδου</button>
-    </div>
-
-  </div>
-
-  <!-- Overlay Περίληψης & Συγγραφέα (Hold Preview) -->
-  <div id="previewOverlay" class="preview-overlay">
-    <div id="previewSheet" class="preview-sheet">
-      <div class="preview-hint">Κράτα πατημένο και κάνε κύλιση προς τα κάτω • Άφησε για κλείσιμο</div>
-      <h2 id="previewTitle"></h2>
-      <p id="previewSummary" style="font-size: 15px; line-height: 1.6; color: #ece8f7; margin: 0;"></p>
-      <div class="author-box">
-        <h3 id="previewAuthorName" style="font-size: 16px; color: #cbb6ff;"></h3>
-        <p id="previewAuthorBio" class="muted" style="margin: 0;"></p>
-      </div>
-      <div id="pullAuthorZone" class="pull-author-zone" onclick="openAuthorBooksPage()">
-        <strong>⬇️ Σύρε προς τα κάτω (ή πάτα εδώ)</strong>
-        <div class="muted" style="font-size: 12px; margin-top: 4px;">Δες κι άλλα βιβλία από αυτόν τον συγγραφέα</div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const GENRES = ['Μυστήριο', 'Θρίλερ', 'Φαντασία', 'Επιστημονική Φαντασία', 'Κοινωνικό', 'Ιστορικό'];
-
-    const BOOKS_CATALOG = [
-      {
-        id: 'b1',
-        title: 'Και Δεν Έμεινε Κανείς',
-        author: 'Agatha Christie',
-        genre: 'Μυστήριο',
-        cover: 'https://covers.openlibrary.org/b/id/8375041-L.jpg',
-        summary: 'Δέκα άγνωστοι προσκαλούνται σε ένα απομονωμένο νησί ανοιχτά των ακτών του Ντέβον. Όταν ξεσπά καταιγίδα και κόβεται κάθε επικοινωνία με τη στεριά, οι καλεσμένοι αρχίζουν να δολοφονούνται ένας-ένας σύμφωνα με ένα ανατριχιαστικό παιδικό τραγουδάκι.',
-        authorBio: 'Η Άγκαθα Κρίστι (1890–1976) είναι η πιο εμπορική συγγραφέας αστυνομικής λογοτεχνίας όλων των εποχών, δημιουργός του Ηρακλή Πουαρό και της Μις Μαρπλ.',
-        otherBooks: ['Έγκλημα στο Οριάν Εξπρές', 'Ο Φόνος του Ρότζερ Άκροιντ', 'Έγκλημα στον Νείλο']
-      },
-      {
-        id: 'b2',
-        title: 'Dune',
-        author: 'Frank Herbert',
-        genre: 'Επιστημονική Φαντασία',
-        cover: 'https://covers.openlibrary.org/b/id/8101356-L.jpg',
-        summary: 'Στον ερημικό πλανήτη Αράκις, μοναδική πηγή του πολύτιμου «μπαχαρικού» που χαρίζει μακροζωία και διαστρικά ταξίδια, ο νεαρός Πολ Ατρείδης καλείται να επιβιώσει από πολιτικές προδοσίες και να εκπληρώσει ένα πεπρωμένο μεγαλύτερο από τον ίδιο.',
-        authorBio: 'Ο Φρανκ Χέρμπερτ (1920–1986) ήταν Αμερικανός συγγραφέας επιστημονικής φαντασίας. Το έπος του Dune άλλαξε ριζικά τη σύγχρονη λογοτεχνία του είδους.',
-        otherBooks: ['Ο Μεσσίας του Dune', 'Τα Παιδιά του Dune', 'Ο Θεός Αυτοκράτορας του Dune']
-      },
-      {
-        id: 'b3',
-        title: 'Το Κορίτσι του Τρένου',
-        author: 'Paula Hawkins',
-        genre: 'Θρίλερ',
-        cover: 'https://covers.openlibrary.org/b/id/8231990-L.jpg',
-        summary: 'Η Ρέιτσελ παίρνει κάθε πρωί το ίδιο τρένο και παρατηρεί ένα φαινομενικά τέλειο ζευγάρι από το παράθυρο. Μέχρι τη μέρα που βλέπει κάτι σοκαριστικό και μπλέκεται σε μια υπόθεση εξαφάνισης όπου τίποτα δεν είναι όπως φαίνεται.',
-        authorBio: 'Η Πόλα Χόκινς γεννήθηκε στη Ζιμπάμπουε και εργάστηκε ως δημοσιογράφος στο Λονδίνο πριν σημειώσει παγκόσμια επιτυχία με τα ψυχολογικά της θρίλερ.',
-        otherBooks: ['Μέσα στο Νερό', 'Αργή Φωτιά', 'Η Γαλάζια Ώρα']
-      },
-      {
-        id: 'b4',
-        title: 'Το Όνομα του Ανέμου',
-        author: 'Patrick Rothfuss',
-        genre: 'Φαντασία',
-        cover: 'https://covers.openlibrary.org/b/id/8264497-L.jpg',
-        summary: 'Ο Κβόουθ, ένας θρυλικός μάγος και μουσικός που ζει κρυμμένος ως απλός πανδοχέας, αφηγείται την αληθινή ιστορία της ζωής του: από τα παιδικά του χρόνια σε έναν θίασο μέχρι τη φοίτησή του στο μυστηριώδες Πανεπιστήμιο.',
-        authorBio: 'Ο Πάτρικ Ρόθφας είναι Αμερικανός συγγραφέας επικής φαντασίας, γνωστός για τη λυρική γραφή του στη σειρά «Το Χρονικό του Βασιλοκτόνου».',
-        otherBooks: ['Ο Φόβος του Σοφού', 'Η Αργή Ατενίζουσα Σιωπή των Πραγμάτων']
-      },
-      {
-        id: 'b5',
-        title: 'Έγκλημα και Τιμωρία',
-        author: 'Fyodor Dostoevsky',
-        genre: 'Κοινωνικό',
-        cover: 'https://covers.openlibrary.org/b/id/8226191-L.jpg',
-        summary: 'Στην Αγία Πετρούπολη, ο φτωχός φοιτητής Ρασκόλνικοφ διαπράττει έναν φόνο πιστεύοντας πως οι «εξαιρετικοί άνθρωποι» βρίσκονται πάνω από τον ηθικό νόμο — όμως οι τύψεις και η ψυχολογική κατάρρευση τον καταδιώκουν αμείλικτα.',
-        authorBio: 'Ο Φιοντόρ Ντοστογιέφσκι (1821–1881) υπήρξε ένας από τους κορυφαίους συγγραφείς της παγκόσμιας λογοτεχνίας, με βαθιά διείσδυση στην ανθρώπινη ψυχολογία.',
-        otherBooks: ['Αδελφοί Καραμάζοφ', 'Ο Ηλίθιος', 'Οι Δαιμονισμένοι']
-      },
-      {
-        id: 'b6',
-        title: 'Ο Κώδικας Da Vinci',
-        author: 'Dan Brown',
-        genre: 'Μυστήριο',
-        cover: 'https://covers.openlibrary.org/b/id/10521270-L.jpg',
-        summary: 'Μια δολοφονία μέσα στο Μουσείο του Λούβρου οδηγεί τον καθηγητή συμβολογίας Ρόμπερτ Λάνγκντον σε έναν αγώνα δρόμου γεμάτο κρυπτογραφημένα μηνύματα, έργα τέχνης και μυστικές αδελφότητες.',
-        authorBio: 'Ο Νταν Μπράουν είναι Αμερικανός συγγραφέας θρίλερ μυστηρίου που συνδυάζουν κρυπτογραφία, ιστορία της τέχνης και θεωρίες συνωμοσίας.',
-        otherBooks: ['Illuminati', 'Το Χαμένο Σύμβολο', 'Inferno', 'Origin']
-      }
-    ];
-
-    const state = JSON.parse(localStorage.getItem('bookswipe_v2') || 'null') || {
-      userName: '',
-      ratedCount: 0,
-      selectedGenres: [],
-      weights: Object.fromEntries(GENRES.map(g => [g, 50])),
-      toRead: [],
-      currentBook: null
-    };
-
-    function saveState() {
-      localStorage.setItem('bookswipe_v2', JSON.stringify(state));
-      updateStatsUI();
-    }
-
-    function updateStatsUI() {
-      const greetingEl = document.getElementById('greetingTitle');
-      if (greetingEl) greetingEl.textContent = `Γεια σου, ${state.userName || 'Αναγνώστη'} 👋`;
-      const statsEl = document.getElementById('statsSummary');
-      if (statsEl) statsEl.textContent = `Αξιολογημένα: ${state.ratedCount} • Λίστα To-Read: ${state.toRead.length}`;
-      const badgeEl = document.getElementById('toReadBadge');
-      if (badgeEl) badgeEl.textContent = `To-Read: ${state.toRead.length}`;
-    }
-
-    function showView(id) {
-      ['welcomeView', 'homeView', 'exploreView', 'authorBooksView', 'settingsView'].forEach(v => {
-        document.getElementById(v).classList.toggle('hidden', v !== id);
-      });
-    }
-
-    function initApp() {
-      updateStatsUI();
-      if (!state.userName) {
-        showView('welcomeView');
-      } else {
-        showView('homeView');
-      }
-    }
-
-    function saveUserName() {
-      const val = document.getElementById('nameInput').value.trim();
-      if (!val) {
-        alert('Γράψε πρώτα το όνομά σου!');
-        return;
-      }
-      state.userName = val;
-      saveState();
-      showView('homeView');
-    }
-
-    function updateNameFromSettings() {
-      const val = document.getElementById('editNameInput').value.trim();
-      if (!val) return;
-      state.userName = val;
-      saveState();
-      alert('Το όνομα ενημερώθηκε!');
-    }
-
-    function openHome() {
-      updateStatsUI();
-      showView('homeView');
-    }
-
-    function pickNextBook() {
-      const pool = BOOKS_CATALOG.filter(b =>
-        state.selectedGenres.length === 0 || state.selectedGenres.includes(b.genre)
-      );
-      const candidates = pool.length ? pool : BOOKS_CATALOG;
-      const weighted = [];
-      candidates.forEach(book => {
-        const w = Math.max(10, state.weights[book.genre] || 50);
-        const copies = Math.max(1, Math.round(w / 25));
-        for (let i = 0; i < copies; i++) weighted.push(book);
-      });
-      let next = weighted[Math.floor(Math.random() * weighted.length)];
-      if (state.currentBook && candidates.length > 1 && next.id === state.currentBook.id) {
-        next = candidates.find(b => b.id !== state.currentBook.id) || next;
-      }
-      state.currentBook = next;
-      document.getElementById('bookTitle').textContent = next.title;
-      document.getElementById('bookAuthor').textContent = next.author;
-      document.getElementById('bookGenre').textContent = next.genre;
-      document.getElementById('bookCover').src = next.cover;
-      saveState();
-    }
-
-    function openExplore() {
-      showView('exploreView');
-      if (!state.currentBook) pickNextBook();
-      else {
-        document.getElementById('bookTitle').textContent = state.currentBook.title;
-        document.getElementById('bookAuthor').textContent = state.currentBook.author;
-        document.getElementById('bookGenre').textContent = state.currentBook.genre;
-        document.getElementById('bookCover').src = state.currentBook.cover;
-      }
-    }
-
-    function backToExplore() {
-      showView('exploreView');
-    }
-
-    function addToReadList(book) {
-      if (!state.toRead.some(item => item.title === book.title)) {
-        state.toRead.unshift({ title: book.title, author: book.author, genre: book.genre });
-      }
-    }
-
-    function rateBook(action) {
-      if (!state.currentBook) return;
-      const genre = state.currentBook.genre;
-      const delta = { read_like: 15, want_read: 10, skip: -8, read_dislike: -15 }[action] || 0;
-      state.weights[genre] = Math.max(5, Math.min(100, (state.weights[genre] || 50) + delta));
-      if (action === 'want_read') addToReadList(state.currentBook);
-      state.ratedCount += 1;
-      saveState();
-      pickNextBook();
-    }
-
-    function likeCurrentBook() {
-      if (!state.currentBook) return;
-      const burst = document.getElementById('heartBurst');
-      burst.classList.add('show');
-      setTimeout(() => burst.classList.remove('show'), 650);
-
-      const genre = state.currentBook.genre;
-      state.weights[genre] = Math.min(100, (state.weights[genre] || 50) + 12);
-      addToReadList(state.currentBook);
-      state.ratedCount += 1;
-      saveState();
-    }
-
-    // Gestures on Oval Cover: Hold for Preview + Scroll, Double Click/Tap for Like
-    const ovalFrame = document.getElementById('ovalFrame');
-    const previewOverlay = document.getElementById('previewOverlay');
-    const previewSheet = document.getElementById('previewSheet');
-    let holdTimer = null;
-    let isHolding = false;
-    let lastTapTime = 0;
-    let touchStartY = 0;
-
-    function openPreviewOverlay() {
-      if (!state.currentBook) return;
-      isHolding = true;
-      document.getElementById('previewTitle').textContent = state.currentBook.title;
-      document.getElementById('previewSummary').textContent = state.currentBook.summary;
-      document.getElementById('previewAuthorName').textContent = `Σχετικά με τον συγγραφέα: ${state.currentBook.author}`;
-      document.getElementById('previewAuthorBio').textContent = state.currentBook.authorBio;
-      previewSheet.scrollTop = 0;
-      previewOverlay.classList.add('active');
-    }
-
-    function closePreviewOverlay() {
-      clearTimeout(holdTimer);
-      if (isHolding) {
-        isHolding = false;
-        previewOverlay.classList.remove('active');
-      }
-    }
-
-    // Touch events (Mobile)
-    ovalFrame.addEventListener('touchstart', (e) => {
-      touchStartY = e.touches[0].clientY;
-      holdTimer = setTimeout(openPreviewOverlay, 260);
-    }, { passive: true });
-
-    ovalFrame.addEventListener('touchmove', (e) => {
-      if (!isHolding) return;
-      const currentY = e.touches[0].clientY;
-      const diffY = touchStartY - currentY;
-      touchStartY = currentY;
-      previewSheet.scrollTop += diffY * 1.4;
-
-      // Check if reached bottom and pulling down/further
-      const atBottom = previewSheet.scrollTop + previewSheet.clientHeight >= previewSheet.scrollHeight - 6;
-      if (atBottom && diffY > 12) {
-        closePreviewOverlay();
-        openAuthorBooksPage();
-      }
-    }, { passive: true });
-
-    ovalFrame.addEventListener('touchend', (e) => {
-      clearTimeout(holdTimer);
-      if (isHolding) {
-        closePreviewOverlay();
-        return;
-      }
-      const now = Date.now();
-      if (now - lastTapTime < 300) {
-        likeCurrentBook();
-      }
-      lastTapTime = now;
-    });
-
-    // Mouse events (Desktop preview)
-    ovalFrame.addEventListener('mousedown', () => {
-      holdTimer = setTimeout(openPreviewOverlay, 260);
-    });
-    window.addEventListener('mouseup', () => {
-      closePreviewOverlay();
-    });
-    ovalFrame.addEventListener('dblclick', () => {
-      clearTimeout(holdTimer);
-      likeCurrentBook();
-    });
-    previewSheet.addEventListener('wheel', (e) => {
-      if (!isHolding) return;
-      const atBottom = previewSheet.scrollTop + previewSheet.clientHeight >= previewSheet.scrollHeight - 6;
-      if (atBottom && e.deltaY > 25) {
-        closePreviewOverlay();
-        openAuthorBooksPage();
-      }
-    });
-
-    // Author's Other Books Page
-    async function openAuthorBooksPage() {
-      if (!state.currentBook) return;
-      const author = state.currentBook.author;
-      document.getElementById('authorPageTitle').textContent = `Άλλα βιβλία: ${author}`;
-      document.getElementById('authorPageBio').textContent = state.currentBook.authorBio;
-      const listEl = document.getElementById('authorBooksList');
-      listEl.innerHTML = '<p class="muted">Αναζήτηση βιβλίων συγγραφέα...</p>';
-      showView('authorBooksView');
-
-      let titles = [...(state.currentBook.otherBooks || [])];
-      try {
-        const res = await fetch(`https://openlibrary.org/search.json?author=${encodeURIComponent(author)}&limit=6`);
-        const data = await res.json();
-        if (data.docs && data.docs.length) {
-          const apiTitles = data.docs.map(d => d.title).filter(t => t && t !== state.currentBook.title);
-          titles = Array.from(new Set([...titles, ...apiTitles])).slice(0, 6);
-        }
-      } catch (_) {}
-
-      listEl.innerHTML = '';
-      titles.forEach(t => {
-        const row = document.createElement('div');
-        row.className = 'list-item';
-        row.innerHTML = `
-          <div>
-            <strong>${t}</strong>
-            <div class="muted" style="font-size:12px;">${author}</div>
-          </div>
-          <button class="link-btn">+ To-Read</button>
-        `;
-        row.querySelector('button').onclick = () => {
-          addToReadList({ title: t, author, genre: state.currentBook.genre });
-          saveState();
-          row.querySelector('button').textContent = '✓ Προστέθηκε';
-        };
-        listEl.appendChild(row);
-      });
-    }
-
-    // Settings
-    function openSettings() {
-      showView('settingsView');
-      document.getElementById('editNameInput').value = state.userName;
-      renderSettings();
-    }
-
-    function toggleGenre(genre) {
-      if (state.selectedGenres.includes(genre)) {
-        state.selectedGenres = state.selectedGenres.filter(g => g !== genre);
-      } else {
-        state.selectedGenres.push(genre);
-      }
-      saveState();
-      renderSettings();
-    }
-
-    function renderSettings() {
-      const chipsEl = document.getElementById('genreChips');
-      chipsEl.innerHTML = '';
-      GENRES.forEach(g => {
-        const btn = document.createElement('button');
-        btn.className = `chip ${state.selectedGenres.includes(g) ? 'active' : ''}`;
-        btn.textContent = g;
-        btn.onclick = () => toggleGenre(g);
-        chipsEl.appendChild(btn);
-      });
-
-      const weightsEl = document.getElementById('weightsContainer');
-      weightsEl.innerHTML = '';
-      GENRES.forEach(g => {
-        const val = state.weights[g] ?? 50;
-        const row = document.createElement('div');
-        row.className = 'bar-row';
-        row.innerHTML = `
-          <div style="display:flex; justify-content:space-between; font-size:13px;">
-            <span>${g}</span><span>${val}%</span>
-          </div>
-          <div class="bar-bg"><div class="bar-fill" style="width:${val}%"></div></div>
-        `;
-        weightsEl.appendChild(row);
-      });
-
-      document.getElementById('toReadCountSettings').textContent = state.toRead.length;
-      const toReadEl = document.getElementById('toReadListContainer');
-      if (state.toRead.length === 0) {
-        toReadEl.innerHTML = '<p class="muted">Δεν έχεις προσθέσει ακόμα βιβλία στη λίστα To-Read.</p>';
-      } else {
-        toReadEl.innerHTML = '';
-        state.toRead.forEach((b, idx) => {
-          const item = document.createElement('div');
-          item.className = 'list-item';
-          item.innerHTML = `
-            <div>
-            
-              <strong>${b.title}</strong>
-              <div class="muted" style="font-size:12px;">${b.author} • ${b.genre}</div>
-            </div>
-            <button class="link-btn">✕</button>
-          `;
-          item.querySelector('button').onclick = () => {
-            state.toRead.splice(idx, 1);
-            saveState();
-            renderSettings();
-          };
-          toReadEl.appendChild(item);
-        });
-      }
-    }
-
-    function resetProgress() {
-      state.ratedCount = 0;
-      state.toRead = [];
-      state.weights = Object.fromEntries(GENRES.map(g => [g, 50]));
-      saveState();
-      renderSettings();
-    }
-
-    // PWA Install Prompt
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('pwaInstallBtn');
-      btn.classList.remove('hidden');
-      btn.onclick = async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        btn.classList.add('hidden');
-      };
-    });
-
-    initApp();
-  </script>
-</body>
-</html>
+      <p class="muted">Πώς να σε φωνάζουμε; Το όνομά σου θα εμφανίζεται στην αρχική σου ο
