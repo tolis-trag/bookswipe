@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.json" />
-  <title>BookSwipe v1.0.4</title>
+  <title>BookSwipe v1.0.5</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #0f0d15; color: #f4f2f8; display: flex; justify-content: center; min-height: 100vh; }
@@ -57,7 +57,7 @@
       transition: opacity 0.14s ease;
     }
     .full-card img.loading-cover {
-      opacity: 0.25;
+      opacity: 0.18;
     }
 
     .swipe-tag {
@@ -184,7 +184,7 @@
   <div class="app">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
       <strong style="font-size:14px; color:#cbb6ff;">BookSwipe</strong>
-      <span class="version-tag">v1.0.4</span>
+      <span class="version-tag">v1.0.5</span>
     </div>
 
     <!-- 1. Οθόνη Ονόματος (Πρώτη φορά) -->
@@ -295,54 +295,54 @@
       'Ιστορικό': 'subject:historical fiction novel'
     };
 
-    var FALLBACK_CATALOG = [
+    var VERIFIED_CATALOG = [
       {
-        id: 'fb-1',
-        title: 'And Then There Were None',
-        author: 'Agatha Christie',
-        genre: 'Μυστήριο',
-        description: 'Δέκα άγνωστοι καλούνται σε ένα απομονωμένο νησί και αποκαλύπτεται ένα σκοτεινό μυστικό από το παρελθόν τους.',
-        cover: 'https://books.google.com/books/content?id=6Y3vDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api'
-      },
-      {
-        id: 'fb-2',
+        id: 'ver-1',
         title: 'Dune',
         author: 'Frank Herbert',
         genre: 'Επιστημονική Φαντασία',
-        description: 'Στον ερημικό πλανήτη Αρράκις, η οικογένεια Ατρείδης αναλαμβάνει τον έλεγχο του πολύτιμου μπαχαρικού μελάνζ.',
-        cover: 'https://books.google.com/books/content?id=B1hSG45JCX4C&printsec=frontcover&img=1&zoom=1&source=gbs_api'
+        description: 'Στον ερημικό πλανήτη Αρράκις, ο νεαρός Πολ Ατρείδης καλείται να επιβιώσει σε μια σύγκρουση οίκων, οικολογίας και προφητείας.',
+        cover: 'https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg'
       },
       {
-        id: 'fb-3',
+        id: 'ver-2',
+        title: 'And Then There Were None',
+        author: 'Agatha Christie',
+        genre: 'Μυστήριο',
+        description: 'Δέκα άγνωστοι καλούνται σε ένα απομονωμένο νησί και ο ένας μετά τον άλλον έρχονται αντιμέτωποι με ένα σκοτεινό κατηγορητήριο.',
+        cover: 'https://covers.openlibrary.org/b/isbn/9780062073488-L.jpg'
+      },
+      {
+        id: 'ver-3',
         title: 'The Name of the Wind',
         author: 'Patrick Rothfuss',
         genre: 'Φαντασία',
-        description: 'Ο Κβόουθ, θρυλικός μάγος και μουσικός, αφηγείται την αληθινή ιστορία της ζωής του από την παιδική του ηλικία.',
-        cover: 'https://books.google.com/books/content?id=05k2DwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api'
+        description: 'Ο Κβόουθ αφηγείται την πορεία του από τα φτωχά περιθώρια και τους περιοδεύοντες θιάσους έως την ακαδημία της μαγείας.',
+        cover: 'https://covers.openlibrary.org/b/isbn/9780756404741-L.jpg'
       },
       {
-        id: 'fb-4',
+        id: 'ver-4',
         title: 'The Girl on the Train',
         author: 'Paula Hawkins',
         genre: 'Θρίλερ',
-        description: 'Μια καθημερινή διαδρομή με το τρένο μπλέκει μια γυναίκα σε ένα μυστήριο εξαφάνισης με απρόβλεπτες ανατροπές.',
-        cover: 'https://books.google.com/books/content?id=3k6TBQAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api'
+        description: 'Μια γυναίκα που παρακολουθεί καθημερινά ένα ζευγάρι από το παράθυρο του τρένου εμπλέκεται σε μια υπόθεση εξαφάνισης.',
+        cover: 'https://covers.openlibrary.org/b/isbn/9781594634024-L.jpg'
       },
       {
-        id: 'fb-5',
+        id: 'ver-5',
         title: 'Crime and Punishment',
         author: 'Fyodor Dostoevsky',
         genre: 'Κοινωνικό',
-        description: 'Η ψυχολογική σύγκρουση ενός νεαρού φοιτητή στην Αγία Πετρούπολη μετά από μια πράξη που προσπαθεί να δικαιολογήσει.',
-        cover: 'https://books.google.com/books/content?id=1m6GDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api'
+        description: 'Στην Αγία Πετρούπολη, ο Ρασκόλνικοφ δοκιμάζει τα όρια της ηθικής και της ενοχής μετά από μια πράξη που θεωρεί αναγκαία.',
+        cover: 'https://covers.openlibrary.org/b/isbn/9780140449136-L.jpg'
       },
       {
-        id: 'fb-6',
+        id: 'ver-6',
         title: 'The Pillars of the Earth',
         author: 'Ken Follett',
         genre: 'Ιστορικό',
-        description: 'Στην Αγγλία του 12ου αιώνα, τεχνίτες, μοναχοί και ευγενείς συγκρούονται γύρω από την ανέγερση ενός καθεδρικού ναού.',
-        cover: 'https://books.google.com/books/content?id=k0hCDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api'
+        description: 'Στην Αγγλία του 12ου αιώνα, η ανέγερση ενός καθεδρικού ναού στο Κίνγκσμπριτζ ενώνει και διχάζει ζωές μέσα σε εποχή πολέμου.',
+        cover: 'https://covers.openlibrary.org/b/isbn/9780451207135-L.jpg'
       }
     ];
 
@@ -401,9 +401,10 @@
       }
     } catch (_) {}
 
-    var liveBooksCache = [];
-    var seenIds = {};
-    var bookToken = 0;
+    var verifiedLivePool = [];
+    var badCoverUrls = {};
+    var seenBookIds = {};
+    var activeCardId = 0;
     var pendingAdvanceTimer = null;
 
     function normalizeHttps(url) {
@@ -411,25 +412,62 @@
       return url.replace(/^http:\/\//i, 'https://');
     }
 
+    function checkValidCover(url, callback) {
+      var cleanUrl = normalizeHttps(url);
+      if (!cleanUrl || badCoverUrls[cleanUrl]) {
+        callback(false);
+        return;
+      }
+      var img = new Image();
+      var done = false;
+      var timer = setTimeout(function() {
+        if (done) return;
+        done = true;
+        badCoverUrls[cleanUrl] = true;
+        callback(false);
+      }, 4500);
+
+      img.onload = function() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (img.naturalWidth >= 80 && img.naturalHeight >= 100) {
+          callback(true);
+        } else {
+          badCoverUrls[cleanUrl] = true;
+          callback(false);
+        }
+      };
+
+      img.onerror = function() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        badCoverUrls[cleanUrl] = true;
+        callback(false);
+      };
+
+      img.src = cleanUrl;
+    }
+
     function fetchBooksForGenre(genre) {
-      var q = encodeURIComponent(GENRE_QUERIES[genre] || (genre + ' book'));
-      var url = 'https://www.googleapis.com/books/v1/volumes?q=' + q + '&maxResults=12&printType=books';
+      var q = encodeURIComponent(GENRE_QUERIES[genre] || (genre + ' fiction novel'));
+      var url = 'https://www.googleapis.com/books/v1/volumes?q=' + q + '&maxResults=10&printType=books';
       return fetch(url)
         .then(function(res) { return res.ok ? res.json() : null; })
         .then(function(data) {
           if (!data || !data.items || !data.items.length) return [];
-          var list = [];
+          var candidates = [];
           for (var i = 0; i < data.items.length; i++) {
             var item = data.items[i];
             var info = item.volumeInfo || {};
             var links = info.imageLinks || {};
-            var rawCover = links.thumbnail || links.smallThumbnail || '';
-            var cover = normalizeHttps(rawCover);
-            var title = info.title || '';
+            var cover = normalizeHttps(links.thumbnail || links.smallThumbnail || '');
+            var title = (info.title || '').replace(/^\s+|\s+$/g, '');
             var authors = info.authors && info.authors.length ? info.authors.join(', ') : '';
-            var desc = info.description || '';
-            if (title && authors && cover && desc && desc.length > 25) {
-              list.push({
+            var desc = (info.description || '').replace(/^\s+|\s+$/g, '');
+            if (title && authors && cover && desc.length >= 40) {
+              candidates.push({
                 id: 'gb-' + (item.id || (genre + '-' + i)),
                 title: title,
                 author: authors,
@@ -439,27 +477,33 @@
               });
             }
           }
-          return list;
+          return candidates;
         })
         .catch(function() { return []; });
     }
 
-    function warmBookCatalog() {
+    function warmVerifiedCatalog() {
       var promises = [];
       for (var i = 0; i < GENRES.length; i++) {
         promises.push(fetchBooksForGenre(GENRES[i]));
       }
       Promise.all(promises).then(function(results) {
-        var combined = [];
+        var rawBooks = [];
         for (var i = 0; i < results.length; i++) {
           if (results[i] && results[i].length) {
             for (var j = 0; j < results[i].length; j++) {
-              combined.push(results[i][j]);
+              rawBooks.push(results[i][j]);
             }
           }
         }
-        if (combined.length > 0) {
-          liveBooksCache = combined;
+        for (var k = 0; k < rawBooks.length; k++) {
+          (function(bookObj) {
+            checkValidCover(bookObj.cover, function(isValid) {
+              if (isValid) {
+                verifiedLivePool.push(bookObj);
+              }
+            });
+          })(rawBooks[k]);
         }
       });
     }
@@ -525,62 +569,66 @@
       showView('homeView');
     }
 
-    function renderBookData(book, activeToken) {
-      if (activeToken !== bookToken || !book) return;
+    function applyBookTextToCard(book) {
       var titleEl = document.getElementById('bookTitle');
       var authorEl = document.getElementById('bookAuthor');
       var descEl = document.getElementById('bookDesc');
       var genreEl = document.getElementById('bookGenre');
-      var coverEl = document.getElementById('bookCover');
-
       if (titleEl) titleEl.textContent = book.title;
       if (authorEl) authorEl.textContent = book.author;
-      if (descEl) descEl.textContent = book.description || 'Δεν υπάρχει διαθέσιμη σύνοψη.';
+      if (descEl) descEl.textContent = book.description;
       if (genreEl) genreEl.textContent = book.genre;
-
-      if (coverEl) {
-        coverEl.classList.add('loading-cover');
-        var nextUrl = normalizeHttps(book.cover);
-        var preloader = new Image();
-        preloader.onload = function() {
-          if (activeToken !== bookToken) return;
-          if (preloader.naturalWidth && preloader.naturalWidth > 10) {
-            coverEl.src = nextUrl;
-            coverEl.classList.remove('loading-cover');
-          } else {
-            pickNextBook();
-          }
-        };
-        preloader.onerror = function() {
-          if (activeToken !== bookToken) return;
-          pickNextBook();
-        };
-        preloader.src = nextUrl;
-      }
     }
 
-    function pickNextBook() {
-      bookToken += 1;
-      var activeToken = bookToken;
+    function displayVerifiedBook(book, cardId) {
+      if (cardId !== activeCardId || !book) return;
+      var coverEl = document.getElementById('bookCover');
+      applyBookTextToCard(book);
 
-      var sourcePool = liveBooksCache.length > 0 ? liveBooksCache : FALLBACK_CATALOG;
+      if (!coverEl) return;
+      coverEl.classList.add('loading-cover');
+
+      checkValidCover(book.cover, function(isValid) {
+        if (cardId !== activeCardId) return;
+        if (isValid) {
+          coverEl.src = normalizeHttps(book.cover);
+          coverEl.classList.remove('loading-cover');
+        } else {
+          pickNextBook();
+        }
+      });
+    }
+
+    function getCandidatePool() {
+      var combined = [];
+      for (var i = 0; i < VERIFIED_CATALOG.length; i++) combined.push(VERIFIED_CATALOG[i]);
+      for (var j = 0; j < verifiedLivePool.length; j++) combined.push(verifiedLivePool[j]);
+
       var filtered = [];
-      for (var i = 0; i < sourcePool.length; i++) {
-        var b = sourcePool[i];
+      for (var k = 0; k < combined.length; k++) {
+        var b = combined[k];
         var hasFilter = state.selectedGenres && state.selectedGenres.length > 0;
         var matched = false;
         if (hasFilter) {
-          for (var j = 0; j < state.selectedGenres.length; j++) {
-            if (state.selectedGenres[j] === b.genre) { matched = true; break; }
+          for (var g = 0; g < state.selectedGenres.length; g++) {
+            if (state.selectedGenres[g] === b.genre) { matched = true; break; }
           }
         }
         if (!hasFilter || matched) filtered.push(b);
       }
 
-      var candidates = filtered.length ? filtered : FALLBACK_CATALOG;
+      if (filtered.length > 0) return filtered;
+      return VERIFIED_CATALOG;
+    }
+
+    function pickNextBook() {
+      activeCardId += 1;
+      var currentCardId = activeCardId;
+
+      var candidates = getCandidatePool();
       var weighted = [];
-      for (var k = 0; k < candidates.length; k++) {
-        var book = candidates[k];
+      for (var i = 0; i < candidates.length; i++) {
+        var book = candidates[i];
         var w = Math.max(10, state.weights[book.genre] || 50);
         var copies = Math.max(1, Math.round(w / 25));
         for (var c = 0; c < copies; c++) weighted.push(book);
@@ -589,24 +637,28 @@
       var chosen = weighted[Math.floor(Math.random() * weighted.length)];
       if (state.currentBook && candidates.length > 1 && chosen.id === state.currentBook.id) {
         for (var m = 0; m < candidates.length; m++) {
-          if (candidates[m].id !== state.currentBook.id && !seenIds[candidates[m].id]) {
+          if (candidates[m].id !== state.currentBook.id && !seenBookIds[candidates[m].id]) {
             chosen = candidates[m];
             break;
           }
         }
       }
 
-      seenIds[chosen.id] = true;
+      seenBookIds[chosen.id] = true;
       state.currentBook = chosen;
       saveState();
-      renderBookData(chosen, activeToken);
+      displayVerifiedBook(chosen, currentCardId);
     }
 
     function openExplore() {
       showView('exploreView');
-      if (liveBooksCache.length === 0) warmBookCatalog();
-      if (!state.currentBook) pickNextBook();
-      else renderBookData(state.currentBook, ++bookToken);
+      if (verifiedLivePool.length === 0) warmVerifiedCatalog();
+      if (!state.currentBook || !state.currentBook.description) {
+        pickNextBook();
+      } else {
+        activeCardId += 1;
+        displayVerifiedBook(state.currentBook, activeCardId);
+      }
     }
 
     function addToReadList(book) {
@@ -675,10 +727,10 @@
           if (dist < 42) return null;
           var isTop = y < 0;
           var isRight = x >= 0;
-          if (isTop && !isRight) return 'read_dislike'; // Πάνω Αριστερά: Διάβασα - Δεν με ενδιαφέρει
-          if (isTop && isRight) return 'read_like';     // Πάνω Δεξιά: Διάβασα - Με ενδιαφέρει
-          if (!isTop && !isRight) return 'skip';        // Κάτω Αριστερά: Δεν με ενδιαφέρει
-          return 'want_read';                           // Κάτω Δεξιά: Με ενδιαφέρει
+          if (isTop && !isRight) return 'read_dislike';
+          if (isTop && isRight) return 'read_like';
+          if (!isTop && !isRight) return 'skip';
+          return 'want_read';
         }
 
         function metaForAction(action) {
@@ -959,7 +1011,7 @@
       try {
         bindUIEvents();
         updateStatsUI();
-        warmBookCatalog();
+        warmVerifiedCatalog();
         if (state.userName && String(state.userName).replace(/^\s+|\s+$/g, '').length > 0) {
           showView('homeView');
         } else {
