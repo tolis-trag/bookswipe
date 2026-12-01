@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.json" />
-  <title>BookSwipe v1.0.2</title>
+  <title>BookSwipe v1.0.3</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #0f0d15; color: #f4f2f8; display: flex; justify-content: center; min-height: 100vh; }
@@ -174,7 +174,7 @@
   <div class="app">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
       <strong style="font-size:14px; color:#cbb6ff;">BookSwipe</strong>
-      <span class="version-tag">v1.0.2</span>
+      <span class="version-tag">v1.0.3</span>
     </div>
 
     <!-- 1. Οθόνη Ονόματος (Πρώτη φορά) -->
@@ -183,7 +183,7 @@
       <h1>Καλώς ήρθες στο BookSwipe</h1>
       <p class="muted">Πώς να σε φωνάζουμε; Το όνομά σου θα εμφανίζεται στην αρχική σου οθόνη.</p>
       <input id="nameInput" class="input-box" type="text" placeholder="Γράψε το όνομά σου..." maxlength="30" />
-      <button class="btn btn-primary" onclick="saveUserName()">Συνέχεια</button>
+      <button id="continueBtn" class="btn btn-primary" type="button">Συνέχεια</button>
     </div>
 
     <!-- 2. Αρχική Οθόνη -->
@@ -195,20 +195,20 @@
       </div>
 
       <div style="margin: auto 0;">
-        <button class="btn btn-primary" style="padding: 18px; font-size: 18px;" onclick="openExplore()">🔍 Εξερεύνηση</button>
-        <button class="btn btn-secondary" style="padding: 18px; font-size: 18px;" onclick="openSettings()">⚙️ Ρυθμίσεις</button>
+        <button id="exploreBtn" class="btn btn-primary" type="button" style="padding: 18px; font-size: 18px;">🔍 Εξερεύνηση</button>
+        <button id="settingsBtn" class="btn btn-secondary" type="button" style="padding: 18px; font-size: 18px;">⚙️ Ρυθμίσεις</button>
       </div>
 
       <div id="installBanner" class="install-banner">
         📲 Για εγκατάσταση στο κινητό: πάτα <strong>Κοινή χρήση / Μενού → Προσθήκη στην αρχική οθόνη</strong>.
-        <button id="pwaInstallBtn" class="btn btn-primary hidden" style="margin-top:8px; padding:10px; font-size:14px;">⬇️ Κατέβασμα Εφαρμογής</button>
+        <button id="pwaInstallBtn" class="btn btn-primary hidden" type="button" style="margin-top:8px; padding:10px; font-size:14px;">⬇️ Κατέβασμα Εφαρμογής</button>
       </div>
     </div>
 
     <!-- 3. Οθόνη Εξερεύνησης -->
     <div id="exploreView" class="hidden">
       <div class="top-bar">
-        <button class="link-btn" onclick="openHome()">← Αρχική</button>
+        <button class="link-btn back-home-btn" type="button">← Αρχική</button>
         <span id="toReadBadge" class="muted">To-Read: 0</span>
       </div>
 
@@ -236,24 +236,24 @@
       </p>
 
       <div class="grid-4">
-        <button class="choice-btn" onclick="rateBook('read_like')">↑ Διαβασμένο + Μου άρεσε</button>
-        <button class="choice-btn" onclick="rateBook('read_dislike')">↓ Διαβασμένο + Δεν άρεσε</button>
-        <button class="choice-btn" onclick="rateBook('want_read')">→ Με ενδιαφέρει</button>
-        <button class="choice-btn" onclick="rateBook('skip')">← Δεν με ενδιαφέρει</button>
+        <button class="choice-btn" type="button" data-action="read_like">↑ Διαβασμένο + Μου άρεσε</button>
+        <button class="choice-btn" type="button" data-action="read_dislike">↓ Διαβασμένο + Δεν άρεσε</button>
+        <button class="choice-btn" type="button" data-action="want_read">→ Με ενδιαφέρει</button>
+        <button class="choice-btn" type="button" data-action="skip">← Δεν με ενδιαφέρει</button>
       </div>
     </div>
 
     <!-- 4. Οθόνη Ρυθμίσεων -->
     <div id="settingsView" class="hidden">
       <div class="top-bar">
-        <button class="link-btn" onclick="openHome()">← Αρχική</button>
+        <button class="link-btn back-home-btn" type="button">← Αρχική</button>
         <strong>Ρυθμίσεις</strong>
       </div>
 
       <h3>Το όνομά σου</h3>
       <div style="display:flex; gap:8px; margin-bottom:18px;">
         <input id="editNameInput" class="input-box" style="margin-top:0;" type="text" />
-        <button class="btn btn-primary" style="width:auto; margin-top:0;" onclick="updateNameFromSettings()">OK</button>
+        <button id="saveEditNameBtn" class="btn btn-primary" type="button" style="width:auto; margin-top:0;">OK</button>
       </div>
 
       <h3>Αγαπημένα είδη</h3>
@@ -265,16 +265,17 @@
       <h3>Λίστα To-Read (<span id="toReadCountSettings">0</span>)</h3>
       <div id="toReadListContainer" style="margin-bottom: 16px;"></div>
 
-      <button class="btn btn-secondary" onclick="resetProgress()">Μηδενισμός προόδου</button>
+      <button id="resetProgressBtn" class="btn btn-secondary" type="button">Μηδενισμός προόδου</button>
     </div>
 
     <div id="debugBox"></div>
   </div>
 
   <script>
-    const GENRES = ['Μυστήριο', 'Θρίλερ', 'Φαντασία', 'Επιστημονική Φαντασία', 'Κοινωνικό', 'Ιστορικό'];
+  (function() {
+    var GENRES = ['Μυστήριο', 'Θρίλερ', 'Φαντασία', 'Επιστημονική Φαντασία', 'Κοινωνικό', 'Ιστορικό'];
 
-    const BOOKS_CATALOG = [
+    var BOOKS_CATALOG = [
       { id: 'b1', title: 'Και Δεν Έμεινε Κανείς', author: 'Agatha Christie', genre: 'Μυστήριο', cover: 'https://covers.openlibrary.org/b/id/8375041-L.jpg' },
       { id: 'b2', title: 'Dune', author: 'Frank Herbert', genre: 'Επιστημονική Φαντασία', cover: 'https://covers.openlibrary.org/b/id/8101356-L.jpg' },
       { id: 'b3', title: 'Το Κορίτσι του Τρένου', author: 'Paula Hawkins', genre: 'Θρίλερ', cover: 'https://covers.openlibrary.org/b/id/8231990-L.jpg' },
@@ -282,6 +283,21 @@
       { id: 'b5', title: 'Έγκλημα και Τιμωρία', author: 'Fyodor Dostoevsky', genre: 'Κοινωνικό', cover: 'https://covers.openlibrary.org/b/id/8226191-L.jpg' },
       { id: 'b6', title: 'Ο Κώδικας Da Vinci', author: 'Dan Brown', genre: 'Μυστήριο', cover: 'https://covers.openlibrary.org/b/id/10521270-L.jpg' }
     ];
+
+    function makeDefaultWeights() {
+      var w = {};
+      for (var i = 0; i < GENRES.length; i++) w[GENRES[i]] = 50;
+      return w;
+    }
+
+    var defaultState = {
+      userName: '',
+      ratedCount: 0,
+      selectedGenres: [],
+      weights: makeDefaultWeights(),
+      toRead: [],
+      currentBook: null
+    };
 
     function safeGetStorage(key) {
       try { return window.localStorage ? window.localStorage.getItem(key) : null; } catch (_) { return null; }
@@ -291,36 +307,40 @@
       try { if (window.localStorage) window.localStorage.setItem(key, value); } catch (_) {}
     }
 
-    const defaultState = {
-      userName: '',
-      ratedCount: 0,
+    var state = {
+      userName: defaultState.userName,
+      ratedCount: defaultState.ratedCount,
       selectedGenres: [],
-      weights: Object.fromEntries(GENRES.map(g => [g, 50])),
+      weights: makeDefaultWeights(),
       toRead: [],
       currentBook: null
     };
 
-    let state = { ...defaultState };
     try {
-      const raw = safeGetStorage('bookswipe_v6');
+      var raw = safeGetStorage('bookswipe_v6');
       if (raw) {
-        const parsed = JSON.parse(raw);
+        var parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          state = {
-            ...defaultState,
-            ...parsed,
-            weights: { ...defaultState.weights, ...(parsed.weights || {}) },
-            toRead: Array.isArray(parsed.toRead) ? parsed.toRead : [],
-            selectedGenres: Array.isArray(parsed.selectedGenres) ? parsed.selectedGenres : []
-          };
+          state.userName = parsed.userName || '';
+          state.ratedCount = Number(parsed.ratedCount) || 0;
+          state.selectedGenres = parsed.selectedGenres && parsed.selectedGenres.length ? parsed.selectedGenres.slice() : [];
+          var mergedW = makeDefaultWeights();
+          if (parsed.weights && typeof parsed.weights === 'object') {
+            for (var k in parsed.weights) {
+              if (Object.prototype.hasOwnProperty.call(mergedW, k)) {
+                mergedW[k] = parsed.weights[k];
+              }
+            }
+          }
+          state.weights = mergedW;
+          state.toRead = parsed.toRead && parsed.toRead.length ? parsed.toRead.slice() : [];
+          state.currentBook = parsed.currentBook || null;
         }
       }
-    } catch (_) {
-      state = { ...defaultState };
-    }
+    } catch (_) {}
 
-    let bookToken = 0;
-    let pendingAdvanceTimer = null;
+    var bookToken = 0;
+    var pendingAdvanceTimer = null;
 
     function saveState() {
       try {
@@ -331,28 +351,477 @@
 
     function updateStatsUI() {
       try {
-        const greetingEl = document.getElementById('greetingTitle');
-        if (greetingEl) greetingEl.textContent = `Γεια σου, ${state.userName || 'Αναγνώστη'} 👋`;
-        const statsEl = document.getElementById('statsSummary');
-        if (statsEl) statsEl.textContent = `Αξιολογημένα: ${state.ratedCount} • Λίστα To-Read: ${state.toRead.length}`;
-        const badgeEl = document.getElementById('toReadBadge');
-        if (badgeEl) badgeEl.textContent = `To-Read: ${state.toRead.length}`;
+        var greetingEl = document.getElementById('greetingTitle');
+        if (greetingEl) greetingEl.textContent = 'Γεια σου, ' + (state.userName || 'Αναγνώστη') + ' 👋';
+        var statsEl = document.getElementById('statsSummary');
+        if (statsEl) statsEl.textContent = 'Αξιολογημένα: ' + state.ratedCount + ' • Λίστα To-Read: ' + state.toRead.length;
+        var badgeEl = document.getElementById('toReadBadge');
+        if (badgeEl) badgeEl.textContent = 'To-Read: ' + state.toRead.length;
       } catch (_) {}
     }
 
     function showView(id) {
       try {
-        ['welcomeView', 'homeView', 'exploreView', 'settingsView'].forEach(v => {
-          const el = document.getElementById(v);
-          if (el) el.classList.toggle('hidden', v !== id);
-        });
+        var views = ['welcomeView', 'homeView', 'exploreView', 'settingsView'];
+        for (var i = 0; i < views.length; i++) {
+          var el = document.getElementById(views[i]);
+          if (el) {
+            if (views[i] === id) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+          }
+        }
       } catch (_) {}
+    }
+
+    function saveUserName() {
+      var input = document.getElementById('nameInput');
+      var val = input && input.value ? input.value.replace(/^\s+|\s+$/g, '') : '';
+      if (!val) {
+        alert('Γράψε πρώτα το όνομά σου!');
+        return;
+      }
+      state.userName = val;
+      saveState();
+      showView('homeView');
+    }
+
+    function updateNameFromSettings() {
+      var input = document.getElementById('editNameInput');
+      var val = input && input.value ? input.value.replace(/^\s+|\s+$/g, '') : '';
+      if (!val) return;
+      state.userName = val;
+      saveState();
+      alert('Το όνομα ενημερώθηκε!');
+    }
+
+    function openHome() {
+      if (pendingAdvanceTimer) {
+        clearTimeout(pendingAdvanceTimer);
+        pendingAdvanceTimer = null;
+      }
+      updateStatsUI();
+      showView('homeView');
+    }
+
+    function renderCurrentBook() {
+      if (!state.currentBook) return;
+      bookToken += 1;
+      var activeToken = bookToken;
+
+      var titleEl = document.getElementById('bookTitle');
+      var authorEl = document.getElementById('bookAuthor');
+      var genreEl = document.getElementById('bookGenre');
+      var coverEl = document.getElementById('bookCover');
+
+      if (titleEl) titleEl.textContent = state.currentBook.title;
+      if (authorEl) authorEl.textContent = state.currentBook.author;
+      if (genreEl) genreEl.textContent = state.currentBook.genre;
+
+      if (coverEl) {
+        coverEl.classList.add('loading-cover');
+        var nextUrl = state.currentBook.cover;
+        var preloader = new Image();
+        preloader.onload = function() {
+          if (activeToken !== bookToken) return;
+          coverEl.src = nextUrl;
+          coverEl.classList.remove('loading-cover');
+        };
+        preloader.onerror = function() {
+          if (activeToken !== bookToken) return;
+          coverEl.src = nextUrl;
+          coverEl.classList.remove('loading-cover');
+        };
+        preloader.src = nextUrl;
+      }
+    }
+
+    function pickNextBook() {
+      var pool = [];
+      for (var i = 0; i < BOOKS_CATALOG.length; i++) {
+        var b = BOOKS_CATALOG[i];
+        var hasFilter = state.selectedGenres && state.selectedGenres.length > 0;
+        var matched = false;
+        if (hasFilter) {
+          for (var j = 0; j < state.selectedGenres.length; j++) {
+            if (state.selectedGenres[j] === b.genre) { matched = true; break; }
+          }
+        }
+        if (!hasFilter || matched) pool.push(b);
+      }
+
+      var candidates = pool.length ? pool : BOOKS_CATALOG;
+      var weighted = [];
+      for (var k = 0; k < candidates.length; k++) {
+        var book = candidates[k];
+        var w = Math.max(10, state.weights[book.genre] || 50);
+        var copies = Math.max(1, Math.round(w / 25));
+        for (var c = 0; c < copies; c++) weighted.push(book);
+      }
+
+      var next = weighted[Math.floor(Math.random() * weighted.length)];
+      if (state.currentBook && candidates.length > 1 && next.id === state.currentBook.id) {
+        for (var m = 0; m < candidates.length; m++) {
+          if (candidates[m].id !== state.currentBook.id) {
+            next = candidates[m];
+            break;
+          }
+        }
+      }
+      state.currentBook = next;
+      renderCurrentBook();
+      saveState();
+    }
+
+    function openExplore() {
+      showView('exploreView');
+      if (!state.currentBook) pickNextBook();
+      else renderCurrentBook();
+    }
+
+    function addToReadList(book) {
+      var exists = false;
+      for (var i = 0; i < state.toRead.length; i++) {
+        if (state.toRead[i].title === book.title) { exists = true; break; }
+      }
+      if (!exists) {
+        state.toRead.unshift({ title: book.title, author: book.author, genre: book.genre });
+      }
+    }
+
+    function rateBook(action) {
+      if (pendingAdvanceTimer) {
+        clearTimeout(pendingAdvanceTimer);
+        pendingAdvanceTimer = null;
+      }
+      if (!state.currentBook) return;
+      var genre = state.currentBook.genre;
+      var deltas = { read_like: 15, want_read: 10, skip: -8, read_dislike: -15 };
+      var delta = deltas[action] || 0;
+      var currentW = typeof state.weights[genre] === 'number' ? state.weights[genre] : 50;
+      state.weights[genre] = Math.max(5, Math.min(100, currentW + delta));
+      if (action === 'want_read') addToReadList(state.currentBook);
+      state.ratedCount += 1;
+      saveState();
+      pickNextBook();
+    }
+
+    function likeCurrentBook() {
+      if (!state.currentBook) return;
+      var burst = document.getElementById('heartBurst');
+      if (burst) {
+        burst.classList.add('show');
+        setTimeout(function() { burst.classList.remove('show'); }, 650);
+      }
+      var genre = state.currentBook.genre;
+      var currentW = typeof state.weights[genre] === 'number' ? state.weights[genre] : 50;
+      state.weights[genre] = Math.min(100, currentW + 12);
+      addToReadList(state.currentBook);
+      state.ratedCount += 1;
+      saveState();
+    }
+
+    function setupSwipeGestures() {
+      try {
+        var fullCard = document.getElementById('fullCard');
+        var swipeTag = document.getElementById('swipeTag');
+        if (!fullCard) return;
+
+        var startX = 0, startY = 0;
+        var targetX = 0, targetY = 0;
+        var currentX = 0, currentY = 0;
+        var dragging = false;
+        var animatingOut = false;
+        var lastTapTime = 0;
+        var rafId = null;
+
+        function detectSwipeAction(x, y) {
+          var threshold = 58;
+          if (Math.abs(x) < threshold && Math.abs(y) < threshold) return null;
+          if (Math.abs(y) >= Math.abs(x)) {
+            return y < 0 ? 'read_like' : 'read_dislike';
+          }
+          return x > 0 ? 'want_read' : 'skip';
+        }
+
+        function metaForAction(action) {
+          var map = {
+            read_like: { text: '↑ Διαβασμένο + Μου άρεσε', cls: 'like' },
+            read_dislike: { text: '↓ Διαβασμένο + Δεν άρεσε', cls: 'dislike' },
+            want_read: { text: '→ Με ενδιαφέρει', cls: 'want' },
+            skip: { text: '← Δεν με ενδιαφέρει', cls: 'skip' }
+          };
+          return map[action] || null;
+        }
+
+        function updateSwipeTag(action) {
+          if (!swipeTag) return;
+          swipeTag.classList.remove('like', 'dislike', 'want', 'skip', 'show');
+          if (!action) return;
+          var meta = metaForAction(action);
+          if (!meta) return;
+          swipeTag.textContent = meta.text;
+          swipeTag.classList.add(meta.cls, 'show');
+        }
+
+        function stepSmoothFrame() {
+          var factor = dragging ? 0.36 : 0.24;
+          currentX += (targetX - currentX) * factor;
+          currentY += (targetY - currentY) * factor;
+
+          if (Math.abs(targetX - currentX) < 0.35) currentX = targetX;
+          if (Math.abs(targetY - currentY) < 0.35) currentY = targetY;
+
+          var rot = currentX * 0.035;
+          var dist = Math.sqrt(currentX * currentX + currentY * currentY);
+          var opacity = animatingOut ? Math.max(0, 1 - dist / 420) : 1;
+          fullCard.style.transform = 'translate3d(' + currentX.toFixed(1) + 'px, ' + currentY.toFixed(1) + 'px, 0) rotate(' + rot.toFixed(2) + 'deg)';
+          fullCard.style.opacity = String(opacity);
+
+          if (dragging || animatingOut || Math.abs(currentX) > 0.35 || Math.abs(currentY) > 0.35) {
+            rafId = requestAnimationFrame(stepSmoothFrame);
+          } else {
+            currentX = 0;
+            currentY = 0;
+            fullCard.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg)';
+            fullCard.style.opacity = '1';
+            rafId = null;
+          }
+        }
+
+        function ensureSmoothLoop() {
+          if (!rafId) rafId = requestAnimationFrame(stepSmoothFrame);
+        }
+
+        function onPointerDown(clientX, clientY) {
+          if (animatingOut) return;
+          if (pendingAdvanceTimer) {
+            clearTimeout(pendingAdvanceTimer);
+            pendingAdvanceTimer = null;
+          }
+          startX = clientX;
+          startY = clientY;
+          targetX = 0;
+          targetY = 0;
+          dragging = true;
+          updateSwipeTag(null);
+          ensureSmoothLoop();
+        }
+
+        function onPointerMove(clientX, clientY) {
+          if (!dragging || animatingOut) return;
+          targetX = clientX - startX;
+          targetY = clientY - startY;
+          updateSwipeTag(detectSwipeAction(targetX, targetY));
+          ensureSmoothLoop();
+        }
+
+        function onPointerUp(wasTap) {
+          if (!dragging || animatingOut) return;
+          dragging = false;
+          updateSwipeTag(null);
+
+          var action = detectSwipeAction(targetX, targetY);
+          if (action) {
+            animatingOut = true;
+            var norm = Math.sqrt(targetX * targetX + targetY * targetY) || 1;
+            targetX = (targetX / norm) * 340;
+            targetY = (targetY / norm) * 340;
+            ensureSmoothLoop();
+
+            pendingAdvanceTimer = setTimeout(function() {
+              pendingAdvanceTimer = null;
+              targetX = 0;
+              targetY = 0;
+              currentX = 0;
+              currentY = 0;
+              animatingOut = false;
+              fullCard.style.transform = 'translate3d(0px, 0px, 0) rotate(0deg)';
+              fullCard.style.opacity = '1';
+              rateBook(action);
+            }, 150);
+            return;
+          }
+
+          targetX = 0;
+          targetY = 0;
+          ensureSmoothLoop();
+
+          if (wasTap) {
+            var now = Date.now();
+            if (now - lastTapTime < 300) {
+              likeCurrentBook();
+            }
+            lastTapTime = now;
+          }
+        }
+
+        fullCard.addEventListener('touchstart', function(e) {
+          if (e.touches && e.touches.length) onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        fullCard.addEventListener('touchmove', function(e) {
+          if (e.touches && e.touches.length) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        fullCard.addEventListener('touchend', function(e) {
+          var moved = Math.sqrt(targetX * targetX + targetY * targetY);
+          onPointerUp(moved < 12 && (!e.changedTouches || e.changedTouches.length <= 1));
+        });
+        fullCard.addEventListener('touchcancel', function() { onPointerUp(false); });
+
+        fullCard.addEventListener('mousedown', function(e) {
+          if (e.button === 0) onPointerDown(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', function(e) { onPointerMove(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', function() { onPointerUp(false); });
+        fullCard.addEventListener('dblclick', function() { likeCurrentBook(); });
+      } catch (err) {
+        showDebugError(err && err.message ? err.message : err);
+      }
+    }
+
+    function toggleGenre(genre) {
+      var nextGenres = [];
+      var found = false;
+      for (var i = 0; i < state.selectedGenres.length; i++) {
+        if (state.selectedGenres[i] === genre) {
+          found = true;
+        } else {
+          nextGenres.push(state.selectedGenres[i]);
+        }
+      }
+      if (!found) nextGenres.push(genre);
+      state.selectedGenres = nextGenres;
+      saveState();
+      renderSettings();
+    }
+
+    function renderSettings() {
+      var chipsEl = document.getElementById('genreChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = '';
+        for (var i = 0; i < GENRES.length; i++) {
+          (function(g) {
+            var active = false;
+            for (var j = 0; j < state.selectedGenres.length; j++) {
+              if (state.selectedGenres[j] === g) { active = true; break; }
+            }
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'chip' + (active ? ' active' : '');
+            btn.textContent = g;
+            btn.onclick = function() { toggleGenre(g); };
+            chipsEl.appendChild(btn);
+          })(GENRES[i]);
+        }
+      }
+
+      var weightsEl = document.getElementById('weightsContainer');
+      if (weightsEl) {
+        weightsEl.innerHTML = '';
+        for (var k = 0; k < GENRES.length; k++) {
+          var gName = GENRES[k];
+          var val = typeof state.weights[gName] === 'number' ? state.weights[gName] : 50;
+          var row = document.createElement('div');
+          row.className = 'bar-row';
+          row.innerHTML =
+            '<div style="display:flex; justify-content:space-between; font-size:13px;">' +
+              '<span>' + gName + '</span><span>' + val + '%</span>' +
+            '</div>' +
+            '<div class="bar-bg"><div class="bar-fill" style="width:' + val + '%"></div></div>';
+          weightsEl.appendChild(row);
+        }
+      }
+
+      var countEl = document.getElementById('toReadCountSettings');
+      if (countEl) countEl.textContent = String(state.toRead.length);
+
+      var toReadEl = document.getElementById('toReadListContainer');
+      if (toReadEl) {
+        if (state.toRead.length === 0) {
+          toReadEl.innerHTML = '<p class="muted">Δεν έχεις προσθέσει ακόμα βιβλία στη λίστα To-Read.</p>';
+        } else {
+          toReadEl.innerHTML = '';
+          for (var idx = 0; idx < state.toRead.length; idx++) {
+            (function(b, itemIndex) {
+              var item = document.createElement('div');
+              item.className = 'list-item';
+              item.innerHTML =
+                '<div>' +
+                  '<strong>' + b.title + '</strong>' +
+                  '<div class="muted" style="font-size:12px;">' + b.author + ' • ' + b.genre + '</div>' +
+                '</div>' +
+                '<button class="link-btn" type="button">✕</button>';
+              item.querySelector('button').onclick = function() {
+                state.toRead.splice(itemIndex, 1);
+                saveState();
+                renderSettings();
+              };
+              toReadEl.appendChild(item);
+            })(state.toRead[idx], idx);
+          }
+        }
+      }
+    }
+
+    function openSettings() {
+      showView('settingsView');
+      var editInput = document.getElementById('editNameInput');
+      if (editInput) editInput.value = state.userName;
+      renderSettings();
+    }
+
+    function resetProgress() {
+      state.ratedCount = 0;
+      state.toRead = [];
+      state.weights = makeDefaultWeights();
+      saveState();
+      renderSettings();
+    }
+
+    function bindUIEvents() {
+      var continueBtn = document.getElementById('continueBtn');
+      if (continueBtn) continueBtn.onclick = saveUserName;
+
+      var nameInput = document.getElementById('nameInput');
+      if (nameInput) {
+        nameInput.onkeydown = function(e) {
+          if (e && (e.key === 'Enter' || e.keyCode === 13)) saveUserName();
+        };
+      }
+
+      var exploreBtn = document.getElementById('exploreBtn');
+      if (exploreBtn) exploreBtn.onclick = openExplore;
+
+      var settingsBtn = document.getElementById('settingsBtn');
+      if (settingsBtn) settingsBtn.onclick = openSettings;
+
+      var backBtns = document.querySelectorAll('.back-home-btn');
+      for (var i = 0; i < backBtns.length; i++) {
+        backBtns[i].onclick = openHome;
+      }
+
+      var actionBtns = document.querySelectorAll('[data-action]');
+      for (var j = 0; j < actionBtns.length; j++) {
+        (function(btn) {
+          btn.onclick = function() {
+            rateBook(btn.getAttribute('data-action'));
+          };
+        })(actionBtns[j]);
+      }
+
+      var saveEditNameBtn = document.getElementById('saveEditNameBtn');
+      if (saveEditNameBtn) saveEditNameBtn.onclick = updateNameFromSettings;
+
+      var resetProgressBtn = document.getElementById('resetProgressBtn');
+      if (resetProgressBtn) resetProgressBtn.onclick = resetProgress;
     }
 
     function initApp() {
       try {
+        bindUIEvents();
         updateStatsUI();
-        if (state.userName && String(state.userName).trim().length > 0) {
+        if (state.userName && String(state.userName).replace(/^\s+|\s+$/g, '').length > 0) {
           showView('homeView');
         } else {
           showView('welcomeView');
@@ -362,3 +831,37 @@
         showView('welcomeView');
       }
     }
+
+    var deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      try {
+        e.preventDefault();
+        deferredPrompt = e;
+        var btn = document.getElementById('pwaInstallBtn');
+        if (btn) {
+          btn.classList.remove('hidden');
+          btn.onclick = function() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function() {
+              deferredPrompt = null;
+              btn.classList.add('hidden');
+            });
+          };
+        }
+      } catch (_) {}
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function() {
+        initApp();
+        setupSwipeGestures();
+      });
+    } else {
+      initApp();
+      setupSwipeGestures();
+    }
+  })();
+  </script>
+</body>
+</html>
